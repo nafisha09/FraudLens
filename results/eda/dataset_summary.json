@@ -1,0 +1,26 @@
+{
+  "dataset": "PS_20174392719_1491204439457_log.csv",
+  "total_transactions": 6362620,
+  "column_count": 11,
+  "column_names": [
+    "step",
+    "type",
+    "amount",
+    "nameOrig",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "nameDest",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "isFraud",
+    "isFlaggedFraud"
+  ],
+  "minimum_amount": 0.0,
+  "maximum_amount": 92445516.64,
+  "mean_amount": 179861.90354913071,
+  "non_missing_amount_count": 6362620,
+  "minimum_timestep": 1,
+  "maximum_timestep": 743,
+  "fraudulent_transactions": 8213,
+  "non_fraudulent_transactions": 6354407
+}
