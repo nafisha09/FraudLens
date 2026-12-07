@@ -200,8 +200,9 @@ def write_detection_reports(directory: Path, mode: str, matches: list[ChainMatch
     return directory / json_name
 
 
-def detect_chains(size=DEFAULT_SIZE, hops=None, condition=None, all_groups=False,
-                  project_root=PROJECT_ROOT) -> tuple[Path, bool]:
+def run_chain_detection(size, hops, condition, all_groups, project_root, *, engine,
+                        execute, timed_operations) -> tuple[Path, bool]:
+    """Validate shared inputs and evaluate and publish results from either engine."""
     groups = select_groups(hops, condition, all_groups)
     dataset_path, preparation_path = resolve_dataset_paths(size, project_root)
     dataset = validate_dataset(dataset_path, preparation_path)
@@ -209,8 +210,7 @@ def detect_chains(size=DEFAULT_SIZE, hops=None, condition=None, all_groups=False
     expected_path = project_root / "data/processed/ground_truth" / name / "expected_chain_matches.csv"
     preparation = json.loads(preparation_path.read_bytes())
     expected = read_expected_matches(expected_path, preparation["output_sha256"][expected_path.name])
-    query = (project_root / "database/postgresql/queries/detect_chains.sql").read_text(encoding="utf-8")
-    identity, raw_results = execute_queries(load_connection_settings(project_root / ".env"), query, groups)
+    identity, raw_results = execute(project_root, groups)
 
     matches = []
     group_reports = []
@@ -227,26 +227,42 @@ def detect_chains(size=DEFAULT_SIZE, hops=None, condition=None, all_groups=False
         "mode": "all" if all_groups else "single",
         "dataset_filename": dataset_path.name,
         "dataset_sha256": dataset.sha256,
-        "database": {"engine": "PostgreSQL", **identity},
+        "database": {"engine": engine, **identity},
         "hop_lengths": sorted({hops for hops, _ in groups}),
         "conditions": sorted({condition for _, condition in groups}),
         "groups": group_reports,
         "preliminary_total_query_seconds": sum(report["preliminary_query_seconds"] for report in group_reports),
-        "timing_boundaries": "Client-side elapsed time for execute and fetchall, excluding connection setup, "
+        "timing_boundaries": f"Client-side elapsed time for {timed_operations}, excluding connection setup, "
                              "dataset validation, normalization, correctness evaluation, and file output. "
                              "These measurements are preliminary and do not constitute a benchmark.",
     }
-    output = project_root / "results/detection/postgresql" / name / "chains"
+    output = project_root / "results/detection" / engine.lower() / name / "chains"
     return write_detection_reports(output, mode, matches, summary), passed
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _execute_postgresql(project_root, groups):
+    query = (project_root / "database/postgresql/queries/detect_chains.sql").read_text(encoding="utf-8")
+    return execute_queries(load_connection_settings(project_root / ".env"), query, groups)
+
+
+def detect_chains(size=DEFAULT_SIZE, hops=None, condition=None, all_groups=False,
+                  project_root=PROJECT_ROOT) -> tuple[Path, bool]:
+    return run_chain_detection(size, hops, condition, all_groups, project_root, engine="PostgreSQL",
+                               execute=_execute_postgresql, timed_operations="execute and fetchall")
+
+
+def chain_argument_parser(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--size", type=int, default=DEFAULT_SIZE,
                         help="prepared background sample size (default: %(default)s)")
     parser.add_argument("--hops", type=int, choices=HOPS, help="exact chain hop length")
     parser.add_argument("--condition", choices=CONDITIONS, help="temporal condition")
     parser.add_argument("--all", dest="all_groups", action="store_true", help="evaluate all 12 groups")
+    return parser
+
+
+def main() -> None:
+    parser = chain_argument_parser(__doc__)
     args = parser.parse_args()
     try:
         summary, passed = detect_chains(args.size, args.hops, args.condition, args.all_groups, PROJECT_ROOT)
