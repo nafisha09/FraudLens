@@ -1,0 +1,53 @@
+{
+  "status": "committed",
+  "database_engine": "PostgreSQL",
+  "database_version": "17.12",
+  "database_name": "fraud_detection",
+  "dataset_filename": "paysim_1000000_augmented.csv",
+  "dataset_sha256": "e111be422865dcc6a493a53c77724224fba72822d749105712bfd06bbffb0c84",
+  "import_method": "Psycopg 3 COPY FROM STDIN with write_row in a single transaction",
+  "imported_account_count": 1648762,
+  "imported_transaction_count": 1000660,
+  "unique_transaction_ids": 1000660,
+  "provenance_counts": {
+    "paysim": 1000000,
+    "synthetic": 660
+  },
+  "fraud_label_counts": {
+    "paysim_positive": 1319,
+    "paysim_negative": 998681,
+    "unavailable": 660
+  },
+  "null_attribute_counts": {
+    "sender_old_balance": 660,
+    "sender_new_balance": 660,
+    "receiver_old_balance": 660,
+    "receiver_new_balance": 660,
+    "is_fraud": 660,
+    "is_flagged_fraud": 660
+  },
+  "total_intentional_nulls": 3960,
+  "transaction_type_counts": {
+    "CASH_IN": 220513,
+    "CASH_OUT": 351150,
+    "DEBIT": 6491,
+    "PAYMENT": 338350,
+    "TRANSFER": 84156
+  },
+  "referential_integrity": {
+    "orphan_senders": 0,
+    "orphan_receivers": 0
+  },
+  "timing_seconds": {
+    "account_load": 40.67207309999503,
+    "transaction_load": 150.24177079999936,
+    "verification": 6.797957400005544,
+    "total_import": 197.838674300001
+  },
+  "timing_boundaries": {
+    "account_load": "Disk account staging, COPY setup, row writes, and COPY completion.",
+    "transaction_load": "Transaction COPY setup, CSV digest recheck, parsing, row writes, and COPY completion.",
+    "verification": "Post-load database statistics and comparison against validated input.",
+    "total_import": "Connection opening through commit, including disk account staging. Excludes dataset preflight, configuration loading, and report publication."
+  }
+}

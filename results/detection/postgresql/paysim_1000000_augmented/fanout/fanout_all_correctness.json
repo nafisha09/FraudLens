@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "mode": "all",
+  "dataset_filename": "paysim_1000000_augmented.csv",
+  "dataset_sha256": "e111be422865dcc6a493a53c77724224fba72822d749105712bfd06bbffb0c84",
+  "database": {
+    "engine": "PostgreSQL",
+    "database_name": "fraud_detection",
+    "database_version": "17.12"
+  },
+  "thresholds": [
+    3,
+    5,
+    10,
+    20
+  ],
+  "groups": [
+    {
+      "minimum_distinct_recipients": 3,
+      "preliminary_query_seconds": 2.107036200002767,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 40,
+      "detected_count": 40,
+      "true_positives": 40,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "recipient_count": 0,
+        "recipient_ids": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "minimum_distinct_recipients": 5,
+      "preliminary_query_seconds": 0.887396699981764,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 30,
+      "detected_count": 30,
+      "true_positives": 30,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "recipient_count": 0,
+        "recipient_ids": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "minimum_distinct_recipients": 10,
+      "preliminary_query_seconds": 2.850707000005059,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 20,
+      "detected_count": 20,
+      "true_positives": 20,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "recipient_count": 0,
+        "recipient_ids": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "minimum_distinct_recipients": 20,
+      "preliminary_query_seconds": 2.8634122999792453,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "recipient_count": 0,
+        "recipient_ids": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    }
+  ],
+  "preliminary_total_query_seconds": 8.708552199968835,
+  "timing_boundaries": "Client-side elapsed time for execute and fetchall, excluding connection setup, dataset validation, normalization, correctness evaluation, and file output. These measurements are preliminary and do not constitute a benchmark."
+}

@@ -1,5 +1,6 @@
 # Python virtual environment
 .venv/
+venv/
 
 # Python cache files
 __pycache__/
@@ -7,9 +8,22 @@ __pycache__/
 
 # Environment variables and credentials
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 
 # Datasets
 data/raw/
 data/processed/
 # Local VS Code settings
 .vscode/
+
+# Local temporary files and review archives
+.tmp/
+tmp/
+*.tmp
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.zip

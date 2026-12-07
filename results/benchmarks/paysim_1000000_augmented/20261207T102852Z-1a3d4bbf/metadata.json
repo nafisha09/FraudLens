@@ -1,0 +1,254 @@
+{
+  "status": "complete",
+  "kind": "formal",
+  "size": 1000000,
+  "dataset_sha256": "e111be422865dcc6a493a53c77724224fba72822d749105712bfd06bbffb0c84",
+  "configuration": {
+    "engines": [
+      "postgresql",
+      "neo4j"
+    ],
+    "dataset_sizes": [
+      10000,
+      100000,
+      1000000
+    ],
+    "hops": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "conditions": [
+      "non_decreasing",
+      "strictly_increasing",
+      "structural"
+    ],
+    "thresholds": [
+      3,
+      5,
+      10,
+      20
+    ],
+    "warmups": 2,
+    "repetitions": 5
+  },
+  "query_groups": [
+    [
+      "chain",
+      2,
+      "non_decreasing"
+    ],
+    [
+      "chain",
+      2,
+      "strictly_increasing"
+    ],
+    [
+      "chain",
+      2,
+      "structural"
+    ],
+    [
+      "chain",
+      3,
+      "non_decreasing"
+    ],
+    [
+      "chain",
+      3,
+      "strictly_increasing"
+    ],
+    [
+      "chain",
+      3,
+      "structural"
+    ],
+    [
+      "chain",
+      4,
+      "non_decreasing"
+    ],
+    [
+      "chain",
+      4,
+      "strictly_increasing"
+    ],
+    [
+      "chain",
+      4,
+      "structural"
+    ],
+    [
+      "chain",
+      5,
+      "non_decreasing"
+    ],
+    [
+      "chain",
+      5,
+      "strictly_increasing"
+    ],
+    [
+      "chain",
+      5,
+      "structural"
+    ],
+    [
+      "cycle",
+      2,
+      "non_decreasing"
+    ],
+    [
+      "cycle",
+      2,
+      "strictly_increasing"
+    ],
+    [
+      "cycle",
+      2,
+      "structural"
+    ],
+    [
+      "cycle",
+      3,
+      "non_decreasing"
+    ],
+    [
+      "cycle",
+      3,
+      "strictly_increasing"
+    ],
+    [
+      "cycle",
+      3,
+      "structural"
+    ],
+    [
+      "cycle",
+      4,
+      "non_decreasing"
+    ],
+    [
+      "cycle",
+      4,
+      "strictly_increasing"
+    ],
+    [
+      "cycle",
+      4,
+      "structural"
+    ],
+    [
+      "cycle",
+      5,
+      "non_decreasing"
+    ],
+    [
+      "cycle",
+      5,
+      "strictly_increasing"
+    ],
+    [
+      "cycle",
+      5,
+      "structural"
+    ],
+    [
+      "fanout",
+      3,
+      ""
+    ],
+    [
+      "fanout",
+      5,
+      ""
+    ],
+    [
+      "fanout",
+      10,
+      ""
+    ],
+    [
+      "fanout",
+      20,
+      ""
+    ]
+  ],
+  "databases": {
+    "postgresql": {
+      "engine": "PostgreSQL",
+      "database_name": "fraud_detection",
+      "database_version": "17.12"
+    },
+    "neo4j": {
+      "engine": "Neo4j",
+      "database_name": "neo4j",
+      "database_version": "2026.10.2"
+    }
+  },
+  "system": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "logical_cpus": 12
+  },
+  "query_sha256": {
+    "postgresql/('chain', 2, 'non_decreasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 2, 'strictly_increasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 2, 'structural')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 3, 'non_decreasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 3, 'strictly_increasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 3, 'structural')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 4, 'non_decreasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 4, 'strictly_increasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 4, 'structural')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 5, 'non_decreasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 5, 'strictly_increasing')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('chain', 5, 'structural')": "2a8d70762087c69630d1af2cccc5c4ecbaf0fb92b2845e5145e7c45b836004e8",
+    "postgresql/('cycle', 2, 'non_decreasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 2, 'strictly_increasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 2, 'structural')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 3, 'non_decreasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 3, 'strictly_increasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 3, 'structural')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 4, 'non_decreasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 4, 'strictly_increasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 4, 'structural')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 5, 'non_decreasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 5, 'strictly_increasing')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('cycle', 5, 'structural')": "a9d56a3223da59640f18217ed77edf03b5bb37071d56bf0083812605b8564a94",
+    "postgresql/('fanout', 3, '')": "d339977c353456ce8a18f685a437a31dafd20778bc734198220badad794cc3f9",
+    "postgresql/('fanout', 5, '')": "d339977c353456ce8a18f685a437a31dafd20778bc734198220badad794cc3f9",
+    "postgresql/('fanout', 10, '')": "d339977c353456ce8a18f685a437a31dafd20778bc734198220badad794cc3f9",
+    "postgresql/('fanout', 20, '')": "d339977c353456ce8a18f685a437a31dafd20778bc734198220badad794cc3f9",
+    "neo4j/('chain', 2, 'non_decreasing')": "b47b02cf057bb8664e5d28aa3fc22a37c112c305272b885829ea925a29d4bb0a",
+    "neo4j/('chain', 2, 'strictly_increasing')": "b47b02cf057bb8664e5d28aa3fc22a37c112c305272b885829ea925a29d4bb0a",
+    "neo4j/('chain', 2, 'structural')": "b47b02cf057bb8664e5d28aa3fc22a37c112c305272b885829ea925a29d4bb0a",
+    "neo4j/('chain', 3, 'non_decreasing')": "4918ac73ea91066b7144877a180e534e5d8b3304c7b80fb8ca036c6879ade4a6",
+    "neo4j/('chain', 3, 'strictly_increasing')": "4918ac73ea91066b7144877a180e534e5d8b3304c7b80fb8ca036c6879ade4a6",
+    "neo4j/('chain', 3, 'structural')": "4918ac73ea91066b7144877a180e534e5d8b3304c7b80fb8ca036c6879ade4a6",
+    "neo4j/('chain', 4, 'non_decreasing')": "a640c6f913eb0573d3dba58d0f79196c3a430afe3975004ec1fb6fb207bcb0d4",
+    "neo4j/('chain', 4, 'strictly_increasing')": "a640c6f913eb0573d3dba58d0f79196c3a430afe3975004ec1fb6fb207bcb0d4",
+    "neo4j/('chain', 4, 'structural')": "a640c6f913eb0573d3dba58d0f79196c3a430afe3975004ec1fb6fb207bcb0d4",
+    "neo4j/('chain', 5, 'non_decreasing')": "069f7462d99c243533621aed5946b2435a9b66050e56e8585887e804f44103f7",
+    "neo4j/('chain', 5, 'strictly_increasing')": "069f7462d99c243533621aed5946b2435a9b66050e56e8585887e804f44103f7",
+    "neo4j/('chain', 5, 'structural')": "069f7462d99c243533621aed5946b2435a9b66050e56e8585887e804f44103f7",
+    "neo4j/('cycle', 2, 'non_decreasing')": "b2fe4e68148203419251dc7421bcffc68d64d8f3dee867c758a78d0a3636799b",
+    "neo4j/('cycle', 2, 'strictly_increasing')": "b2fe4e68148203419251dc7421bcffc68d64d8f3dee867c758a78d0a3636799b",
+    "neo4j/('cycle', 2, 'structural')": "b2fe4e68148203419251dc7421bcffc68d64d8f3dee867c758a78d0a3636799b",
+    "neo4j/('cycle', 3, 'non_decreasing')": "4e6ebecbc893fbdcada393fafbb5be2bd0a7ef2bee64bd9287d59eba5869cd76",
+    "neo4j/('cycle', 3, 'strictly_increasing')": "4e6ebecbc893fbdcada393fafbb5be2bd0a7ef2bee64bd9287d59eba5869cd76",
+    "neo4j/('cycle', 3, 'structural')": "4e6ebecbc893fbdcada393fafbb5be2bd0a7ef2bee64bd9287d59eba5869cd76",
+    "neo4j/('cycle', 4, 'non_decreasing')": "40d3ca31cd4b4c5a6edf3af9e718c7248ee96b3e95230944e3fb09653e3fa34b",
+    "neo4j/('cycle', 4, 'strictly_increasing')": "40d3ca31cd4b4c5a6edf3af9e718c7248ee96b3e95230944e3fb09653e3fa34b",
+    "neo4j/('cycle', 4, 'structural')": "40d3ca31cd4b4c5a6edf3af9e718c7248ee96b3e95230944e3fb09653e3fa34b",
+    "neo4j/('cycle', 5, 'non_decreasing')": "68cff00b60217b4d9025a9f0c5c49e2dea189753902b1cbac085cc79075a93ee",
+    "neo4j/('cycle', 5, 'strictly_increasing')": "68cff00b60217b4d9025a9f0c5c49e2dea189753902b1cbac085cc79075a93ee",
+    "neo4j/('cycle', 5, 'structural')": "68cff00b60217b4d9025a9f0c5c49e2dea189753902b1cbac085cc79075a93ee",
+    "neo4j/('fanout', 3, '')": "2cd4048afc1cce3d25a063d5938051e68306dbe91b0dc39deda35e64fdccae80",
+    "neo4j/('fanout', 5, '')": "2cd4048afc1cce3d25a063d5938051e68306dbe91b0dc39deda35e64fdccae80",
+    "neo4j/('fanout', 10, '')": "2cd4048afc1cce3d25a063d5938051e68306dbe91b0dc39deda35e64fdccae80",
+    "neo4j/('fanout', 20, '')": "2cd4048afc1cce3d25a063d5938051e68306dbe91b0dc39deda35e64fdccae80"
+  }
+}
