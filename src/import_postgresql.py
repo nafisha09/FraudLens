@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -16,13 +17,13 @@ from psycopg.rows import dict_row
 if __package__:
     from .sample_dataset import publish_outputs
     from .validate_dataset import (
-        DEFAULT_SIZE, PROJECT_ROOT, Transaction, extract_unique_accounts,
+        DEFAULT_SIZE, PROJECT_ROOT, Transaction, disk_backed_accounts, extract_unique_accounts,
         iter_validated_transactions, resolve_dataset_paths, validate_dataset,
     )
 else:
     from sample_dataset import publish_outputs
     from validate_dataset import (
-        DEFAULT_SIZE, PROJECT_ROOT, Transaction, extract_unique_accounts,
+        DEFAULT_SIZE, PROJECT_ROOT, Transaction, disk_backed_accounts, extract_unique_accounts,
         iter_validated_transactions, resolve_dataset_paths, validate_dataset,
     )
 
@@ -176,7 +177,8 @@ def import_postgresql(size: int = DEFAULT_SIZE, project_root: Path = PROJECT_ROO
         raise PostgreSQLImportError("The PostgreSQL import report already exists.")
 
     dataset = validate_dataset(dataset_path, preparation_report)
-    account_ids = extract_unique_accounts(iter_validated_transactions(dataset))
+    disk_staging = size >= 1_000_000
+    account_ids = None if disk_staging else extract_unique_accounts(iter_validated_transactions(dataset))
     settings = load_connection_settings(project_root / ".env")
     transaction_types: Counter[str] = Counter()
     started = perf_counter()
@@ -190,9 +192,12 @@ def import_postgresql(size: int = DEFAULT_SIZE, project_root: Path = PROJECT_ROO
 
                 phase = "account COPY"
                 account_started = perf_counter()
-                with cursor.copy(_copy_statement(accounts, ("account_id",))) as copy:
-                    for account in sorted(account_ids):
-                        copy.write_row((account,))
+                ordered_accounts = disk_backed_accounts(dataset) if disk_staging else nullcontext(sorted(account_ids))
+                del account_ids
+                with ordered_accounts as ids:
+                    with cursor.copy(_copy_statement(accounts, ("account_id",))) as copy:
+                        for account in ids:
+                            copy.write_row((account,))
                 account_elapsed = perf_counter() - account_started
 
                 phase = "transaction COPY"
@@ -229,11 +234,14 @@ def import_postgresql(size: int = DEFAULT_SIZE, project_root: Path = PROJECT_ROO
         "timing_seconds": {"account_load": account_elapsed, "transaction_load": transaction_elapsed,
                            "verification": verification_elapsed, "total_import": total_elapsed},
         "timing_boundaries": {
-            "account_load": "Account COPY setup, sorting, row writes, and COPY completion.",
+            "account_load": ("Disk account staging, COPY setup, row writes, and COPY completion." if disk_staging
+                             else "Account COPY setup, sorting, row writes, and COPY completion."),
             "transaction_load": "Transaction COPY setup, CSV digest recheck, parsing, row writes, and COPY completion.",
             "verification": "Post-load database statistics and comparison against validated input.",
-            "total_import": "From connection opening through commit. Excludes dataset preflight, "
-                            "account extraction, configuration loading, and report publication.",
+            "total_import": ("Connection opening through commit, including disk account staging. "
+                             "Excludes dataset preflight, configuration loading, and report publication."
+                             if disk_staging else "From connection opening through commit. Excludes dataset preflight, "
+                             "account extraction, configuration loading, and report publication."),
         },
     }
     try:

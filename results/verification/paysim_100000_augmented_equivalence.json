@@ -1,0 +1,234 @@
+{
+  "dataset_filename": "paysim_100000_augmented.csv",
+  "dataset_sha256": "884745fca7b0ca1021d38ac86e92b3655c3753b1d1b8a79bfec3b882d9e925ad",
+  "databases": {
+    "postgresql": {
+      "engine": "PostgreSQL",
+      "database_name": "fraud_detection",
+      "database_version": "17.12"
+    },
+    "neo4j": {
+      "engine": "Neo4j",
+      "database_name": "neo4j",
+      "database_version": "2026.10.2"
+    }
+  },
+  "expected_accounts": 193642,
+  "expected_transactions": 100660,
+  "status": "passed",
+  "sources": {
+    "csv": {
+      "unique_accounts": 193642,
+      "unique_transactions": 100660,
+      "issues": {
+        "invalid_account_identifiers": 0,
+        "duplicate_account_identifiers": 0,
+        "invalid_transaction_identifiers": 0,
+        "duplicate_transaction_identifiers": 0,
+        "unexpected_nodes": 0,
+        "nodes_with_unexpected_labels": 0,
+        "nodes_with_unexpected_properties": 0,
+        "unexpected_relationship_types": 0,
+        "relationships_with_unexpected_properties": 0
+      },
+      "invalid_field_counts": {
+        "transaction_id": 0,
+        "step": 0,
+        "transaction_type": 0,
+        "amount": 0,
+        "sender_id": 0,
+        "sender_old_balance": 0,
+        "sender_new_balance": 0,
+        "receiver_id": 0,
+        "receiver_old_balance": 0,
+        "receiver_new_balance": 0,
+        "is_fraud": 0,
+        "is_flagged_fraud": 0,
+        "data_source": 0
+      },
+      "examples": []
+    },
+    "postgresql": {
+      "unique_accounts": 193642,
+      "unique_transactions": 100660,
+      "issues": {
+        "invalid_account_identifiers": 0,
+        "duplicate_account_identifiers": 0,
+        "invalid_transaction_identifiers": 0,
+        "duplicate_transaction_identifiers": 0,
+        "unexpected_nodes": 0,
+        "nodes_with_unexpected_labels": 0,
+        "nodes_with_unexpected_properties": 0,
+        "unexpected_relationship_types": 0,
+        "relationships_with_unexpected_properties": 0
+      },
+      "invalid_field_counts": {
+        "transaction_id": 0,
+        "step": 0,
+        "transaction_type": 0,
+        "amount": 0,
+        "sender_id": 0,
+        "sender_old_balance": 0,
+        "sender_new_balance": 0,
+        "receiver_id": 0,
+        "receiver_old_balance": 0,
+        "receiver_new_balance": 0,
+        "is_fraud": 0,
+        "is_flagged_fraud": 0,
+        "data_source": 0
+      },
+      "examples": []
+    },
+    "neo4j": {
+      "unique_accounts": 193642,
+      "unique_transactions": 100660,
+      "issues": {
+        "invalid_account_identifiers": 0,
+        "duplicate_account_identifiers": 0,
+        "invalid_transaction_identifiers": 0,
+        "duplicate_transaction_identifiers": 0,
+        "unexpected_nodes": 0,
+        "nodes_with_unexpected_labels": 0,
+        "nodes_with_unexpected_properties": 0,
+        "unexpected_relationship_types": 0,
+        "relationships_with_unexpected_properties": 0
+      },
+      "invalid_field_counts": {
+        "transaction_id": 0,
+        "step": 0,
+        "transaction_type": 0,
+        "amount": 0,
+        "sender_id": 0,
+        "sender_old_balance": 0,
+        "sender_new_balance": 0,
+        "receiver_id": 0,
+        "receiver_old_balance": 0,
+        "receiver_new_balance": 0,
+        "is_fraud": 0,
+        "is_flagged_fraud": 0,
+        "data_source": 0
+      },
+      "examples": []
+    }
+  },
+  "account_comparisons": {
+    "csv_vs_postgresql": {
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    },
+    "csv_vs_neo4j": {
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    },
+    "postgresql_vs_neo4j": {
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    }
+  },
+  "transaction_comparisons": {
+    "csv_vs_postgresql": {
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "mismatched_transactions": 0,
+      "endpoint_mismatches": 0,
+      "reversed_endpoints": 0,
+      "attribute_mismatches": 0,
+      "monetary_mismatches": 0,
+      "missing_attribute_mismatches": 0,
+      "per_field_mismatches": {
+        "transaction_id": 0,
+        "step": 0,
+        "transaction_type": 0,
+        "amount": 0,
+        "sender_id": 0,
+        "sender_old_balance": 0,
+        "sender_new_balance": 0,
+        "receiver_id": 0,
+        "receiver_old_balance": 0,
+        "receiver_new_balance": 0,
+        "is_fraud": 0,
+        "is_flagged_fraud": 0,
+        "data_source": 0
+      },
+      "mismatch_examples": []
+    },
+    "csv_vs_neo4j": {
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "mismatched_transactions": 0,
+      "endpoint_mismatches": 0,
+      "reversed_endpoints": 0,
+      "attribute_mismatches": 0,
+      "monetary_mismatches": 0,
+      "missing_attribute_mismatches": 0,
+      "per_field_mismatches": {
+        "transaction_id": 0,
+        "step": 0,
+        "transaction_type": 0,
+        "amount": 0,
+        "sender_id": 0,
+        "sender_old_balance": 0,
+        "sender_new_balance": 0,
+        "receiver_id": 0,
+        "receiver_old_balance": 0,
+        "receiver_new_balance": 0,
+        "is_fraud": 0,
+        "is_flagged_fraud": 0,
+        "data_source": 0
+      },
+      "mismatch_examples": []
+    },
+    "postgresql_vs_neo4j": {
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": [],
+      "mismatched_transactions": 0,
+      "endpoint_mismatches": 0,
+      "reversed_endpoints": 0,
+      "attribute_mismatches": 0,
+      "monetary_mismatches": 0,
+      "missing_attribute_mismatches": 0,
+      "per_field_mismatches": {
+        "transaction_id": 0,
+        "step": 0,
+        "transaction_type": 0,
+        "amount": 0,
+        "sender_id": 0,
+        "sender_old_balance": 0,
+        "sender_new_balance": 0,
+        "receiver_id": 0,
+        "receiver_old_balance": 0,
+        "receiver_new_balance": 0,
+        "is_fraud": 0,
+        "is_flagged_fraud": 0,
+        "data_source": 0
+      },
+      "mismatch_examples": []
+    }
+  },
+  "monetary_representation": {
+    "postgresql": "Exact Decimal",
+    "neo4j": "Signed 64-bit integer",
+    "comparison": "Exact scaled integer",
+    "scale_factor": 100
+  },
+  "verification_duration_seconds": 20.2375444000063,
+  "assumptions_and_limitations": [
+    "No concurrent writers during verification. The two databases are read independently.",
+    "The 1M path streams database records through a temporary exact SQLite ledger and fails on the first discrepant batch. Smaller runs retain records in memory for detailed diagnostics.",
+    "Missing and extra mean absent from or present only in the right-hand source.",
+    "Mismatch categories count affected transactions and can overlap. Duplicate counts exclude the first occurrence.",
+    "Elapsed time includes validation, retrieval and comparison and excludes report publication."
+  ]
+}

@@ -14,11 +14,12 @@ from neo4j import Record
 from neo4j.exceptions import Neo4jError, ServiceUnavailable
 
 from src.import_neo4j import (
-    CREATE_ACCOUNTS, CREATE_RELATIONSHIPS, Neo4jImportError, import_neo4j,
+    CREATE_ACCOUNTS, CREATE_RELATIONSHIPS, PENDING_IMPORT, Neo4jImportError, import_neo4j,
     load_connection_settings, main, relationship_row,
 )
 from src.sample_dataset import OUTPUT_COLUMNS
 from src.validate_dataset import parse_transaction_row, resolve_dataset_paths, validate_dataset
+from src.verify_database_equivalence import EquivalenceError, verify_import_reports
 
 
 ORIGINAL = ["PS_00000001", "007", "PAYMENT", "0123.4500", "C01", "100.00", "-0.01",
@@ -86,6 +87,8 @@ class ImportNeo4jTest(unittest.TestCase):
 
         @contextmanager
         def begin():
+            nonlocal committed
+            committed = False
             self.events.append("begin")
             try:
                 yield transaction
@@ -259,6 +262,61 @@ class ImportNeo4jTest(unittest.TestCase):
                 self.assertEqual(self.events, ["begin", "close uncommitted"])
                 self.assertFalse(self.destination.exists())
 
+    def test_bounded_load_commits_accounts_before_relationships_and_verifies_before_receipt(self):
+        transaction = self.mock_database()
+        committed = []
+        commit = transaction.commit.side_effect
+        pending = self.root / "results" / PENDING_IMPORT
+
+        def record_commit():
+            self.assertTrue(pending.exists())
+            committed.append((len(self.account_batches), len(self.relationship_batches)))
+            commit()
+
+        transaction.commit.side_effect = record_commit
+        with patch("src.import_neo4j.extract_unique_accounts", side_effect=AssertionError("in-memory account set")):
+            result = import_neo4j(2, 1, self.root, transaction_size=2)
+        self.assertEqual(committed, [(2, 0), (4, 0), (4, 2), (4, 3)])
+        self.assertEqual(self.account_batches, [["C01"], ["C02"], ["SYN_A"], ["SYN_B"]])
+        self.assertFalse(pending.exists())
+        report = json.loads(result.read_bytes())
+        self.assertEqual(report["status"], "committed")
+        self.assertEqual(report["transaction_size"], 2)
+        self.assertEqual(report["imported_transaction_count"], 3)
+
+    def test_bounded_failure_blocks_retry_and_benchmark_receipt_lookup(self):
+        transaction = self.mock_database()
+        commit = transaction.commit.side_effect
+        acknowledgements = 0
+
+        def fail_after_first_commit():
+            nonlocal acknowledgements
+            if acknowledgements:
+                raise ServiceUnavailable("test-secret")
+            commit()
+            acknowledgements += 1
+
+        transaction.commit.side_effect = fail_after_first_commit
+        with self.assertRaisesRegex(Neo4jImportError, "2 accounts and 0 relationships.*authorized reset") as error:
+            import_neo4j(2, 1, self.root, transaction_size=2)
+        self.assertNotIn("test-secret", str(error.exception))
+        self.assertFalse(self.destination.exists())
+        self.assertTrue((self.root / "results" / PENDING_IMPORT).is_file())
+        self.assertEqual(self.relationship_batches, [])
+        with self.assertRaisesRegex(Neo4jImportError, "authorized reset"):
+            import_neo4j(2, 1, self.root)
+        with self.assertRaisesRegex(EquivalenceError, "blocks verification and benchmarking"):
+            verify_import_reports(self.root / "results", None)
+        self.driver.assert_called_once()
+
+    def test_bounded_verification_failure_preserves_marker_without_receipt(self):
+        self.node_stats["total_nodes"] = 3
+        self.mock_database()
+        with self.assertRaisesRegex(Neo4jImportError, "post-import verification.*4 accounts and 3 relationships"):
+            import_neo4j(2, 1, self.root, transaction_size=2)
+        self.assertFalse(self.destination.exists())
+        self.assertTrue((self.root / "results" / PENDING_IMPORT).is_file())
+
     def test_commit_failure_and_report_failure_are_distinct(self):
         self.mock_database(commit_error=ServiceUnavailable("connection lost"))
         with self.assertRaisesRegex(Neo4jImportError, "failed during commit"):
@@ -283,7 +341,8 @@ class ImportNeo4jTest(unittest.TestCase):
             output.write(b"\n")
         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
             import_neo4j(2, 2, self.root)
-        for flag, value in (("--size", "0"), ("--size", "bad"), ("--batch-size", "0"), ("--batch-size", "-1")):
+        for flag, value in (("--size", "0"), ("--size", "bad"), ("--batch-size", "0"), ("--batch-size", "-1"),
+                            ("--transaction-size", "0"), ("--transaction-size", "-1")):
             with self.subTest(flag=flag, value=value), patch("sys.argv", ["import_neo4j.py", flag, value]), patch(
                 "sys.stderr", StringIO()
             ):

@@ -5,8 +5,10 @@ import csv
 import hashlib
 import io
 import json
+import sqlite3
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -184,6 +186,25 @@ def extract_unique_accounts(transactions: Iterable[Transaction]) -> set[str]:
     """Collect the distinct endpoints of an iterable of parsed transactions."""
     return {account for transaction in transactions
             for account in (transaction.sender_id, transaction.receiver_id)}
+
+
+@contextmanager
+def disk_backed_accounts(dataset: ValidatedDataset) -> Iterator[Iterator[str]]:
+    """Stage exact unique endpoints on disk and yield them in account-ID order."""
+    try:
+        with TemporaryDirectory(prefix="import-accounts-") as directory, closing(
+            sqlite3.connect(Path(directory) / "accounts.sqlite3")
+        ) as ledger:
+            ledger.execute("PRAGMA cache_size = -16384")
+            ledger.execute("CREATE TABLE accounts (id TEXT PRIMARY KEY) WITHOUT ROWID")
+            with ledger:
+                ledger.executemany("INSERT OR IGNORE INTO accounts (id) VALUES (?)", (
+                    (account,) for tx in iter_validated_transactions(dataset) for account in (tx.sender_id, tx.receiver_id)
+                ))
+            with closing(ledger.execute("SELECT id FROM accounts ORDER BY id")) as cursor:
+                yield (row[0] for row in cursor)
+    except sqlite3.Error:
+        raise OSError("Temporary account staging failed. Check available disk space and temp-directory access.") from None
 
 
 def validate_dataset(dataset_path: Path, preparation_report: Path) -> ValidatedDataset:

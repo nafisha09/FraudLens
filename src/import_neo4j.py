@@ -8,6 +8,7 @@ import argparse
 import csv
 import json
 from collections import Counter
+from contextlib import closing
 from itertools import batched
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -21,18 +22,19 @@ from neo4j.exceptions import DriverError, Neo4jError
 if __package__:
     from .sample_dataset import publish_outputs
     from .validate_dataset import (
-        DEFAULT_SIZE, NEO4J_SCALE, PROJECT_ROOT, Transaction, extract_unique_accounts,
+        DEFAULT_SIZE, NEO4J_SCALE, PROJECT_ROOT, Transaction, disk_backed_accounts, extract_unique_accounts,
         iter_validated_transactions, resolve_dataset_paths, to_neo4j_scaled_integer, validate_dataset,
     )
 else:
     from sample_dataset import publish_outputs
     from validate_dataset import (
-        DEFAULT_SIZE, NEO4J_SCALE, PROJECT_ROOT, Transaction, extract_unique_accounts,
+        DEFAULT_SIZE, NEO4J_SCALE, PROJECT_ROOT, Transaction, disk_backed_accounts, extract_unique_accounts,
         iter_validated_transactions, resolve_dataset_paths, to_neo4j_scaled_integer, validate_dataset,
     )
 
 
 DEFAULT_BATCH_SIZE = 1_000
+PENDING_IMPORT = Path("import/neo4j/bounded_import_pending.json")
 BALANCE_FIELDS = {
     "sender_old_balance": "oldbalanceOrg", "sender_new_balance": "newbalanceOrig",
     "receiver_old_balance": "oldbalanceDest", "receiver_new_balance": "newbalanceDest",
@@ -143,18 +145,20 @@ def _verify_target(transaction, target_db):
 
 
 def _read_import_statistics(transaction):
+    # The verified uniqueness constraints make counts of populated identifiers
+    # exact without building a server-side set of all IDs.
     nodes = transaction.run("""
         MATCH (node)
         RETURN count(node) AS total_nodes,
                count(CASE WHEN node:Account THEN 1 END) AS imported_account_count,
-               count(DISTINCT CASE WHEN node:Account THEN node.account_id END) AS unique_account_ids,
+               count(CASE WHEN node:Account THEN node.account_id END) AS unique_account_ids,
                count(CASE WHEN node:Account AND node.account_id IS NULL THEN 1 END) AS missing_account_ids
     """).single(strict=True).data()
     relationships = transaction.run("""
         MATCH (sender)-[r]->(receiver)
         RETURN count(r) AS total_relationships,
                count(CASE WHEN type(r) = 'TRANSFERRED_TO' THEN 1 END) AS imported_transaction_count,
-               count(DISTINCT r.transaction_id) AS unique_transaction_ids,
+               count(CASE WHEN type(r) = 'TRANSFERRED_TO' THEN r.transaction_id END) AS unique_transaction_ids,
                count(CASE WHEN r.data_source = 'paysim' THEN 1 END) AS paysim,
                count(CASE WHEN r.data_source = 'synthetic' THEN 1 END) AS synthetic,
                count(CASE WHEN r.data_source = 'paysim' AND r.is_fraud = 1 THEN 1 END) AS paysim_positive,
@@ -219,13 +223,41 @@ def _verify_statistics(actual, validated, transaction_types):
             raise Neo4jImportError(f"Import verification failed for {key}. Expected {value}, found {actual[key]}.")
 
 
+def _write_accounts(transaction, accounts):
+    counters = transaction.run(CREATE_ACCOUNTS, account_ids=list(accounts)).consume().counters
+    if counters.nodes_created != len(accounts):
+        raise Neo4jImportError("Account batch did not create every requested node.")
+
+
+def _write_relationships(transaction, transactions):
+    rows = [relationship_row(item) for item in transactions]
+    counters = transaction.run(CREATE_RELATIONSHIPS, rows=rows).consume().counters
+    if counters.relationships_created != len(rows):
+        raise Neo4jImportError("Relationship batch did not create every edge. Check account endpoints.")
+
+
+def _commit_batches(session, rows, write_batch, batch_size, transaction_size, progress, kind):
+    for group in batched(rows, transaction_size):
+        with session.begin_transaction() as transaction:
+            for batch in batched(group, batch_size):
+                write_batch(transaction, batch)
+            transaction.commit()
+            progress[kind] += len(group)
+
+
 def import_neo4j(size: int = DEFAULT_SIZE, batch_size: int = DEFAULT_BATCH_SIZE,
-                 project_root: Path = PROJECT_ROOT) -> Path:
-    if batch_size <= 0:
+                 project_root: Path = PROJECT_ROOT, *, transaction_size: int | None = None) -> Path:
+    if type(batch_size) is not int or batch_size <= 0:
         raise ValueError("Batch size must be positive.")
+    bounded = transaction_size is not None
+    if bounded and (type(transaction_size) is not int or transaction_size <= 0):
+        raise ValueError("Transaction size must be positive.")
     dataset_path, preparation = resolve_dataset_paths(size, project_root)
     validation_path = project_root / "results/validation" / f"{dataset_path.stem}_validation.json"
     destination = project_root / "results/import/neo4j" / f"{dataset_path.stem}_import.json"
+    pending = project_root / "results" / PENDING_IMPORT
+    if pending.exists() or pending.is_symlink():
+        raise Neo4jImportError("An unfinished bounded import requires the authorized reset workflow before retrying.")
     if destination.exists() or destination.is_symlink():
         raise Neo4jImportError("The Neo4j import report already exists.")
     dataset = validate_dataset(dataset_path, preparation)
@@ -233,49 +265,89 @@ def import_neo4j(size: int = DEFAULT_SIZE, batch_size: int = DEFAULT_BATCH_SIZE,
     for key, value in dataset.summary.items():
         if prior_validation.get(key) != value:
             raise Neo4jImportError(f"Existing validation report differs from fresh validation for {key}.")
-    account_ids = extract_unique_accounts(iter_validated_transactions(dataset))
+    account_ids = None if bounded else extract_unique_accounts(iter_validated_transactions(dataset))
     settings = load_connection_settings(project_root / ".env")
     transaction_types: Counter[str] = Counter()
 
+    def write_relationships(transaction, batch):
+        _write_relationships(transaction, batch)
+        transaction_types.update(item.transaction_type for item in batch)
+
     started = perf_counter()
     phase = "connection"
+    marked = False
+    progress = {"accounts": 0, "relationships": 0}
     try:
         with GraphDatabase.driver(settings["uri"], auth=(settings["user"], settings["password"])) as driver:
             driver.verify_connectivity()
-            with driver.session(database=settings["database"]) as session, session.begin_transaction() as transaction:
+            with driver.session(database=settings["database"]) as session:
                 phase = "target verification"
-                version = _verify_target(transaction, settings["database"])
+                if bounded:
+                    with session.begin_transaction() as transaction:
+                        version = _verify_target(transaction, settings["database"])
+                    with disk_backed_accounts(dataset) as accounts:
+                        pending.parent.mkdir(parents=True, exist_ok=True)
+                        with pending.open("x", encoding="utf-8") as marker:
+                            marked = True
+                            json.dump({"status": "unverified", "dataset_sha256": dataset.sha256}, marker)
+                        phase = "account loading"
+                        account_started = perf_counter()
+                        _commit_batches(session, accounts, _write_accounts, batch_size, transaction_size,
+                                        progress, "accounts")
+                        account_elapsed = perf_counter() - account_started
 
-                phase = "account loading"
-                account_started = perf_counter()
-                for batch in batched(sorted(account_ids), batch_size):
-                    counters = transaction.run(CREATE_ACCOUNTS, account_ids=list(batch)).consume().counters
-                    if counters.nodes_created != len(batch):
-                        raise Neo4jImportError("Account batch did not create every requested node.")
-                account_elapsed = perf_counter() - account_started
+                    phase = "relationship loading"
+                    relationship_started = perf_counter()
+                    with closing(iter_validated_transactions(dataset)) as relationships:
+                        _commit_batches(session, relationships, write_relationships, batch_size, transaction_size,
+                                        progress, "relationships")
+                    relationship_elapsed = perf_counter() - relationship_started
 
-                phase = "relationship loading"
-                relationship_started = perf_counter()
-                for batch in batched(iter_validated_transactions(dataset), batch_size):
-                    rows = [relationship_row(item) for item in batch]
-                    counters = transaction.run(CREATE_RELATIONSHIPS, rows=rows).consume().counters
-                    if counters.relationships_created != len(rows):
-                        raise Neo4jImportError("Relationship batch did not create every edge. Check account endpoints.")
-                    transaction_types.update(item.transaction_type for item in batch)
-                relationship_elapsed = perf_counter() - relationship_started
+                    phase = "post-import verification"
+                    verification_started = perf_counter()
+                    with session.begin_transaction() as transaction:
+                        statistics = _read_import_statistics(transaction)
+                        _verify_statistics(statistics, dataset.summary, transaction_types)
+                    verification_elapsed = perf_counter() - verification_started
+                else:
+                    with session.begin_transaction() as transaction:
+                        version = _verify_target(transaction, settings["database"])
+                        phase = "account loading"
+                        account_started = perf_counter()
+                        for batch in batched(sorted(account_ids), batch_size):
+                            _write_accounts(transaction, batch)
+                        account_elapsed = perf_counter() - account_started
+                        del account_ids
 
-                phase = "post-import verification"
-                verification_started = perf_counter()
-                statistics = _read_import_statistics(transaction)
-                _verify_statistics(statistics, dataset.summary, transaction_types)
-                verification_elapsed = perf_counter() - verification_started
-                phase = "commit"
-                transaction.commit()
+                        phase = "relationship loading"
+                        relationship_started = perf_counter()
+                        with closing(iter_validated_transactions(dataset)) as relationships:
+                            for batch in batched(relationships, batch_size):
+                                write_relationships(transaction, batch)
+                        relationship_elapsed = perf_counter() - relationship_started
+
+                        phase = "post-import verification"
+                        verification_started = perf_counter()
+                        statistics = _read_import_statistics(transaction)
+                        _verify_statistics(statistics, dataset.summary, transaction_types)
+                        verification_elapsed = perf_counter() - verification_started
+                        phase = "commit"
+                        transaction.commit()
                 total_elapsed = perf_counter() - started
                 phase = "connection close after successful commit"
-    except (Neo4jError, DriverError):
-        detail = " Verify the database state before retrying." if phase == "commit" else ""
-        raise Neo4jImportError(f"Neo4j operation failed during {phase}.{detail}") from None
+    except (Exception, KeyboardInterrupt) as error:
+        driver_failure = isinstance(error, (Neo4jError, DriverError))
+        if marked:
+            detail = f" {error}" if isinstance(error, Neo4jImportError) else ""
+            raise Neo4jImportError(
+                f"Bounded import failed during {phase}.{detail} Acknowledged commits: "
+                f"{progress['accounts']:,} accounts and {progress['relationships']:,} relationships. "
+                "The target may contain partial data. Run the authorized reset workflow before retrying."
+            ) from None
+        if driver_failure:
+            detail = " Verify the database state before retrying." if phase == "commit" else ""
+            raise Neo4jImportError(f"Neo4j operation failed during {phase}.{detail}") from None
+        raise
 
     report = {
         "status": "committed",
@@ -284,18 +356,23 @@ def import_neo4j(size: int = DEFAULT_SIZE, batch_size: int = DEFAULT_BATCH_SIZE,
         "database_name": settings["database"],
         "dataset_filename": dataset.path.name,
         "dataset_sha256": dataset.sha256,
-        "import_method": "Neo4j driver UNWIND batches with CREATE in a single explicit transaction",
+        "import_method": ("Neo4j driver UNWIND batches with CREATE in bounded transactions" if bounded
+                          else "Neo4j driver UNWIND batches with CREATE in a single explicit transaction"),
+        "transaction_size": transaction_size,
         "batch_size": batch_size,
         "monetary_scale_factor": NEO4J_SCALE,
         **statistics,
         "timing_seconds": {"account_load": account_elapsed, "relationship_load": relationship_elapsed,
                            "verification": verification_elapsed, "total_import": total_elapsed},
         "timing_boundaries": {
-            "account_load": "Account sorting, batch writes, and result consumption.",
+            "account_load": ("Account writes, result consumption, and batch commits after disk staging." if bounded
+                             else "Account sorting, batch writes, and result consumption."),
             "relationship_load": "CSV digest recheck, parsing, exact scaling, batch writes, and result consumption.",
             "verification": "Post-load graph statistics and comparison against validated input.",
-            "total_import": "From driver startup and connectivity verification through commit. Excludes dataset "
-                            "preflight, account extraction, configuration loading, and report publication.",
+            "total_import": ("Driver startup through final verification, including disk account staging and "
+                             "batch commits. Excludes dataset preflight, configuration loading, and report publication."
+                             if bounded else "From driver startup and connectivity verification through commit. Excludes "
+                             "dataset preflight, account extraction, configuration loading, and report publication."),
         },
     }
     try:
@@ -305,7 +382,14 @@ def import_neo4j(size: int = DEFAULT_SIZE, batch_size: int = DEFAULT_BATCH_SIZE,
             staged.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             publish_outputs([(staged, destination)], overwrite=False)
     except OSError as error:
-        raise Neo4jImportError("Database import committed, but the import report could not be published.") from error
+        detail = " Run the authorized reset workflow before retrying." if marked else ""
+        raise Neo4jImportError(f"Database import committed, but the import report could not be published.{detail}") from error
+    if marked:
+        try:
+            pending.unlink()
+        except OSError:
+            raise Neo4jImportError("Import verified and receipt published, but the unfinished-import marker "
+                                   "could not be cleared. The benchmark gate remains closed.") from None
     return destination
 
 
@@ -315,9 +399,11 @@ def main() -> None:
                         help="prepared background sample size (default: %(default)s)")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE,
                         help="rows per UNWIND batch (default: %(default)s)")
+    parser.add_argument("--transaction-size", type=int,
+                        help="maximum writes per commit; omit for one transaction covering the entire import")
     args = parser.parse_args()
     try:
-        destination = import_neo4j(args.size, args.batch_size, PROJECT_ROOT)
+        destination = import_neo4j(args.size, args.batch_size, PROJECT_ROOT, transaction_size=args.transaction_size)
     except (OSError, ValueError, KeyError, csv.Error, Neo4jImportError) as error:
         parser.exit(1, f"Neo4j import failed: {error}\n")
     print(f"Neo4j import committed. Report saved to {destination}.")

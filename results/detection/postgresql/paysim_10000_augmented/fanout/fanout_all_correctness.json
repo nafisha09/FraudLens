@@ -17,7 +17,7 @@
   "groups": [
     {
       "minimum_distinct_recipients": 3,
-      "preliminary_query_seconds": 0.039349200000287965,
+      "preliminary_query_seconds": 0.03060119997826405,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 40,
@@ -45,7 +45,7 @@
     },
     {
       "minimum_distinct_recipients": 5,
-      "preliminary_query_seconds": 0.028045000013662502,
+      "preliminary_query_seconds": 0.025435199990170076,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 30,
@@ -73,7 +73,7 @@
     },
     {
       "minimum_distinct_recipients": 10,
-      "preliminary_query_seconds": 0.0283431000134442,
+      "preliminary_query_seconds": 0.02519920002669096,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 20,
@@ -101,7 +101,7 @@
     },
     {
       "minimum_distinct_recipients": 20,
-      "preliminary_query_seconds": 0.028220899985171854,
+      "preliminary_query_seconds": 0.025200200005201623,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 10,
@@ -128,6 +128,6 @@
       }
     }
   ],
-  "preliminary_total_query_seconds": 0.12395820001256652,
+  "preliminary_total_query_seconds": 0.10643580000032671,
   "timing_boundaries": "Client-side elapsed time for execute and fetchall, excluding connection setup, dataset validation, normalization, correctness evaluation, and file output. These measurements are preliminary and do not constitute a benchmark."
 }

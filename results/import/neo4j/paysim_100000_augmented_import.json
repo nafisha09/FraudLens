@@ -1,0 +1,60 @@
+{
+  "status": "committed",
+  "database_engine": "Neo4j",
+  "database_version": "2026.10.2",
+  "database_name": "neo4j",
+  "dataset_filename": "paysim_100000_augmented.csv",
+  "dataset_sha256": "884745fca7b0ca1021d38ac86e92b3655c3753b1d1b8a79bfec3b882d9e925ad",
+  "import_method": "Neo4j driver UNWIND batches with CREATE in a single explicit transaction",
+  "batch_size": 1000,
+  "monetary_scale_factor": 100,
+  "total_nodes": 193642,
+  "imported_account_count": 193642,
+  "unique_account_ids": 193642,
+  "missing_account_ids": 0,
+  "total_relationships": 100660,
+  "imported_transaction_count": 100660,
+  "unique_transaction_ids": 100660,
+  "provenance_counts": {
+    "paysim": 100000,
+    "synthetic": 660
+  },
+  "fraud_label_counts": {
+    "paysim_positive": 131,
+    "paysim_negative": 99869,
+    "unavailable": 660
+  },
+  "missing_property_counts": {
+    "sender_old_balance": 660,
+    "sender_new_balance": 660,
+    "receiver_old_balance": 660,
+    "receiver_new_balance": 660,
+    "is_fraud": 660,
+    "is_flagged_fraud": 660
+  },
+  "total_intentionally_absent_properties": 3960,
+  "relationships_missing_mandatory_properties": 0,
+  "transaction_type_counts": {
+    "CASH_IN": 22197,
+    "PAYMENT": 33916,
+    "CASH_OUT": 34981,
+    "TRANSFER": 8918,
+    "DEBIT": 648
+  },
+  "referential_integrity": {
+    "orphan_senders": 0,
+    "orphan_receivers": 0
+  },
+  "timing_seconds": {
+    "account_load": 3.4446769999922253,
+    "relationship_load": 11.041047099977732,
+    "verification": 1.5711534000001848,
+    "total_import": 20.640000500017777
+  },
+  "timing_boundaries": {
+    "account_load": "Account sorting, batch writes, and result consumption.",
+    "relationship_load": "CSV digest recheck, parsing, exact scaling, batch writes, and result consumption.",
+    "verification": "Post-load graph statistics and comparison against validated input.",
+    "total_import": "From driver startup and connectivity verification through commit. Excludes dataset preflight, account extraction, configuration loading, and report publication."
+  }
+}

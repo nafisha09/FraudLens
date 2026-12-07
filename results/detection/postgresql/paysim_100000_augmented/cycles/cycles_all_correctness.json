@@ -1,0 +1,374 @@
+{
+  "status": "passed",
+  "mode": "all",
+  "dataset_filename": "paysim_100000_augmented.csv",
+  "dataset_sha256": "884745fca7b0ca1021d38ac86e92b3655c3753b1d1b8a79bfec3b882d9e925ad",
+  "database": {
+    "engine": "PostgreSQL",
+    "database_name": "fraud_detection",
+    "database_version": "17.12"
+  },
+  "hop_lengths": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "conditions": [
+    "non_decreasing",
+    "strictly_increasing",
+    "structural"
+  ],
+  "groups": [
+    {
+      "hops": 2,
+      "condition": "non_decreasing",
+      "preliminary_query_seconds": 0.1367016000149306,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 2,
+      "condition": "strictly_increasing",
+      "preliminary_query_seconds": 0.13148290000390261,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 2,
+      "condition": "structural",
+      "preliminary_query_seconds": 0.1376631000021007,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 3,
+      "condition": "non_decreasing",
+      "preliminary_query_seconds": 0.1341379999939818,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 3,
+      "condition": "strictly_increasing",
+      "preliminary_query_seconds": 0.1358763000171166,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 3,
+      "condition": "structural",
+      "preliminary_query_seconds": 0.13651350000873208,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 4,
+      "condition": "non_decreasing",
+      "preliminary_query_seconds": 0.1445733000000473,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 4,
+      "condition": "strictly_increasing",
+      "preliminary_query_seconds": 0.13786670000990853,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 4,
+      "condition": "structural",
+      "preliminary_query_seconds": 0.13534539999091066,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 5,
+      "condition": "non_decreasing",
+      "preliminary_query_seconds": 0.1290992999856826,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 5,
+      "condition": "strictly_increasing",
+      "preliminary_query_seconds": 0.13292030000593513,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    },
+    {
+      "hops": 5,
+      "condition": "structural",
+      "preliminary_query_seconds": 0.1364060000050813,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 10,
+      "detected_count": 10,
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    }
+  ],
+  "preliminary_total_query_seconds": 1.6285864000383299,
+  "timing_boundaries": "Client-side elapsed time for execute and fetchall, excluding connection setup, dataset validation, normalization, correctness evaluation, and file output. These measurements are preliminary and do not constitute a benchmark."
+}

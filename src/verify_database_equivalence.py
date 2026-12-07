@@ -24,7 +24,7 @@ from neo4j.exceptions import DriverError, Neo4jError
 from psycopg.rows import dict_row
 
 if __package__:
-    from .import_neo4j import load_connection_settings as load_neo4j_settings
+    from .import_neo4j import PENDING_IMPORT, load_connection_settings as load_neo4j_settings
     from .import_postgresql import TRANSACTION_COLUMNS, load_connection_settings as load_postgresql_settings
     from .benchmark_connections import neo4j_reader, postgres_reader
     from .sample_dataset import publish_outputs
@@ -33,7 +33,7 @@ if __package__:
         resolve_dataset_paths, to_neo4j_scaled_integer, validate_dataset,
     )
 else:
-    from import_neo4j import load_connection_settings as load_neo4j_settings
+    from import_neo4j import PENDING_IMPORT, load_connection_settings as load_neo4j_settings
     from import_postgresql import TRANSACTION_COLUMNS, load_connection_settings as load_postgresql_settings
     from benchmark_connections import neo4j_reader, postgres_reader
     from sample_dataset import publish_outputs
@@ -269,6 +269,9 @@ def read_neo4j(settings):
 
 
 def verify_import_reports(results: Path, dataset) -> dict[str, dict]:
+    pending = results / PENDING_IMPORT
+    if pending.exists() or pending.is_symlink():
+        raise EquivalenceError("An unfinished Neo4j import blocks verification and benchmarking until authorized reset.")
     reports = {}
     for engine, display_name in (("postgresql", "PostgreSQL"), ("neo4j", "Neo4j")):
         path = results / "import" / engine / f"{dataset.path.stem}_import.json"

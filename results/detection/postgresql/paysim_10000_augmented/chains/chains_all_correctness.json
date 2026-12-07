@@ -23,7 +23,7 @@
     {
       "hops": 2,
       "condition": "non_decreasing",
-      "preliminary_query_seconds": 0.03093139998964034,
+      "preliminary_query_seconds": 0.020603499986464158,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 190,
@@ -52,7 +52,7 @@
     {
       "hops": 2,
       "condition": "strictly_increasing",
-      "preliminary_query_seconds": 0.011407700018025935,
+      "preliminary_query_seconds": 0.010532999993301928,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 190,
@@ -81,7 +81,7 @@
     {
       "hops": 2,
       "condition": "structural",
-      "preliminary_query_seconds": 0.011259000020800158,
+      "preliminary_query_seconds": 0.010650400014128536,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 220,
@@ -110,7 +110,7 @@
     {
       "hops": 3,
       "condition": "non_decreasing",
-      "preliminary_query_seconds": 0.011234000005060807,
+      "preliminary_query_seconds": 0.010471299989148974,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 110,
@@ -139,7 +139,7 @@
     {
       "hops": 3,
       "condition": "strictly_increasing",
-      "preliminary_query_seconds": 0.010708900023018941,
+      "preliminary_query_seconds": 0.010405500011984259,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 110,
@@ -168,7 +168,7 @@
     {
       "hops": 3,
       "condition": "structural",
-      "preliminary_query_seconds": 0.01162760000443086,
+      "preliminary_query_seconds": 0.011063699988881126,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 150,
@@ -197,7 +197,7 @@
     {
       "hops": 4,
       "condition": "non_decreasing",
-      "preliminary_query_seconds": 0.011009999987436458,
+      "preliminary_query_seconds": 0.010329400014597923,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 50,
@@ -226,7 +226,7 @@
     {
       "hops": 4,
       "condition": "strictly_increasing",
-      "preliminary_query_seconds": 0.010485200007678941,
+      "preliminary_query_seconds": 0.010121300001628697,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 50,
@@ -255,7 +255,7 @@
     {
       "hops": 4,
       "condition": "structural",
-      "preliminary_query_seconds": 0.011006000015186146,
+      "preliminary_query_seconds": 0.010695400007534772,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 80,
@@ -284,7 +284,7 @@
     {
       "hops": 5,
       "condition": "non_decreasing",
-      "preliminary_query_seconds": 0.010943400004180148,
+      "preliminary_query_seconds": 0.010848099977010861,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 10,
@@ -313,7 +313,7 @@
     {
       "hops": 5,
       "condition": "strictly_increasing",
-      "preliminary_query_seconds": 0.010543799988226965,
+      "preliminary_query_seconds": 0.01037580001866445,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 10,
@@ -342,7 +342,7 @@
     {
       "hops": 5,
       "condition": "structural",
-      "preliminary_query_seconds": 0.010474800015799701,
+      "preliminary_query_seconds": 0.01030589998117648,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 10,
@@ -369,6 +369,6 @@
       }
     }
   ],
-  "preliminary_total_query_seconds": 0.1516318000794854,
+  "preliminary_total_query_seconds": 0.13640329998452216,
   "timing_boundaries": "Client-side elapsed time for execute and fetchall, excluding connection setup, dataset validation, normalization, correctness evaluation, and file output. These measurements are preliminary and do not constitute a benchmark."
 }

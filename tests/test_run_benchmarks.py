@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 from src.collect_query_plans import profile_query
 from src.detect_chains_postgresql import normalize_match
 from src.detect_fanout import normalize_match as normalize_fanout
-from src.reset_databases import reset_databases, verify_targets
+from src.reset_databases import PENDING_IMPORT, reset_databases, verify_targets
 from src.run_benchmarks import (
     GROUP_COLUMNS, PROJECT_ROOT, aggregate, benchmark_preflight, load_config, run_benchmarks, speedup_rows,
 )
@@ -124,6 +124,26 @@ class BenchmarkTest(unittest.TestCase):
                 verify_targets(self.root, {"dbname": "other"}, {"database": "neo4j"})
             reader.assert_not_called()
 
+    def test_pending_import_marker_is_archived_only_after_both_mocked_resets_succeed(self):
+        marker = self.root / "results" / PENDING_IMPORT
+        marker.parent.mkdir(parents=True)
+        marker.write_text('{"status":"unverified"}')
+        archive = self.root / "results/reload_archive/check"
+        with patch("src.reset_databases.ensure_dataset"), patch("src.reset_databases.load_pg"), patch(
+            "src.reset_databases.load_graph",
+        ), patch("src.reset_databases.verify_targets"), patch(
+            "src.reset_databases.archive_receipts", return_value=archive,
+        ), patch("src.reset_databases._delete_postgres"), patch(
+            "src.reset_databases._delete_graph", side_effect=RuntimeError("fixture failure"),
+        ) as graph:
+            with self.assertRaisesRegex(RuntimeError, "fixture failure"):
+                reset_databases(1_000_000, confirm_delete=True, root=self.root)
+            self.assertTrue(marker.exists())
+            graph.side_effect = None
+            reset_databases(1_000_000, confirm_delete=True, root=self.root)
+        self.assertFalse(marker.exists())
+        self.assertTrue((archive / PENDING_IMPORT).is_file())
+
     def test_ledger_requires_exact_unique_records_and_all_rows(self):
         for payloads, expected in (
             ([("A", "1"), ("B", "2")], None),
@@ -169,6 +189,26 @@ class BenchmarkWorkflowTest(unittest.TestCase):
             refused = subprocess.run([*command, "-Reload"], cwd=root, capture_output=True, text=True, timeout=30)
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn("ConfirmDelete", refused.stderr)
+
+            # Use stub commands to test the authorized reload path without accessing a database.
+            loader = root / "scripts/load_dataset.ps1"
+            shutil.copyfile(PROJECT_ROOT / "scripts/load_dataset.ps1", loader)
+            for name in ("reset_databases.py", "import_postgresql.py", "verify_database_equivalence.py"):
+                (root / "src" / name).write_text("raise SystemExit(0)\n", encoding="utf-8")
+            (root / "src/import_neo4j.py").write_text(
+                "import sys\nprint(' '.join(sys.argv[1:]))\nraise SystemExit(0)\n", encoding="utf-8",
+            )
+            for size, expected in (
+                ("100000", "--size 100000"),
+                ("1000000", "--size 1000000 --batch-size 1000 --transaction-size 2000"),
+            ):
+                with self.subTest(size=size):
+                    result = subprocess.run(
+                        [*command[:-1], str(loader), "-Size", size, "-ConfirmDelete"], cwd=root,
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
 
 
 if __name__ == "__main__":

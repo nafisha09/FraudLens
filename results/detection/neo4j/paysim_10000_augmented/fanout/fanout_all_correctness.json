@@ -17,7 +17,7 @@
   "groups": [
     {
       "minimum_distinct_recipients": 3,
-      "preliminary_query_seconds": 0.20450279998476617,
+      "preliminary_query_seconds": 0.019278899999335408,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 40,
@@ -45,7 +45,7 @@
     },
     {
       "minimum_distinct_recipients": 5,
-      "preliminary_query_seconds": 0.14535480001359247,
+      "preliminary_query_seconds": 0.03164990001823753,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 30,
@@ -73,7 +73,7 @@
     },
     {
       "minimum_distinct_recipients": 10,
-      "preliminary_query_seconds": 0.043887400010135025,
+      "preliminary_query_seconds": 0.03374360001180321,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 20,
@@ -101,7 +101,7 @@
     },
     {
       "minimum_distinct_recipients": 20,
-      "preliminary_query_seconds": 0.03319369998644106,
+      "preliminary_query_seconds": 0.029419800004689023,
       "status": "passed",
       "exact_match_set_equality": true,
       "expected_count": 10,
@@ -128,6 +128,6 @@
       }
     }
   ],
-  "preliminary_total_query_seconds": 0.4269386999949347,
+  "preliminary_total_query_seconds": 0.11409220003406517,
   "timing_boundaries": "Client-side elapsed time for run and full result materialization, excluding connection setup, dataset validation, normalization, correctness evaluation, and file output. These measurements are preliminary and do not constitute a benchmark."
 }

@@ -10,13 +10,13 @@ from neo4j.exceptions import DriverError, Neo4jError
 
 if __package__:
     from .benchmark_connections import neo4j_reader, postgres_reader
-    from .import_neo4j import load_connection_settings as load_graph
+    from .import_neo4j import PENDING_IMPORT, load_connection_settings as load_graph
     from .import_postgresql import load_connection_settings as load_pg
     from .prepare_benchmark_dataset import SIZES, ensure_dataset
     from .validate_dataset import PROJECT_ROOT
 else:
     from benchmark_connections import neo4j_reader, postgres_reader
-    from import_neo4j import load_connection_settings as load_graph
+    from import_neo4j import PENDING_IMPORT, load_connection_settings as load_graph
     from import_postgresql import load_connection_settings as load_pg
     from prepare_benchmark_dataset import SIZES, ensure_dataset
     from validate_dataset import PROJECT_ROOT
@@ -110,6 +110,11 @@ def reset_databases(size, *, confirm_delete=False, batch_size=10000, root=PROJEC
     print(f"Previous import and equivalence receipts archived under {archive}.", flush=True)
     _delete_postgres(pg)
     _delete_graph(graph, batch_size)
+    pending = root / "results" / PENDING_IMPORT
+    if pending.exists() or pending.is_symlink():
+        archived_pending = archive / PENDING_IMPORT
+        archived_pending.parent.mkdir(parents=True, exist_ok=True)
+        pending.replace(archived_pending)
 
 
 def main():

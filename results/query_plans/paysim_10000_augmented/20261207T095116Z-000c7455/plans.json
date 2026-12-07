@@ -1,0 +1,1784 @@
+{
+  "dataset": "paysim_10000_augmented.csv",
+  "dataset_sha256": "b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c",
+  "databases": {
+    "postgresql": {
+      "engine": "PostgreSQL",
+      "database_name": "fraud_detection",
+      "database_version": "17.12"
+    },
+    "neo4j": {
+      "engine": "Neo4j",
+      "database_name": "neo4j",
+      "database_version": "2026.10.2"
+    }
+  },
+  "plans": {
+    "postgresql": {
+      "chain": {
+        "group": [
+          "chain",
+          3,
+          "structural"
+        ],
+        "plan": [
+          {
+            "Plan": {
+              "Node Type": "Hash Join",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 65164.59,
+              "Total Cost": 69759.1,
+              "Plan Rows": 965,
+              "Plan Width": 132,
+              "Actual Startup Time": 11.907,
+              "Actual Total Time": 12.164,
+              "Actual Rows": 150,
+              "Actual Loops": 1,
+              "Inner Unique": false,
+              "Hash Cond": "(c.hops = p.target_hops)",
+              "Shared Hit Blocks": 326,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Result",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE parameters",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.0,
+                  "Total Cost": 0.01,
+                  "Plan Rows": 1,
+                  "Plan Width": 36,
+                  "Actual Startup Time": 0.001,
+                  "Actual Total Time": 0.001,
+                  "Actual Rows": 1,
+                  "Actual Loops": 1,
+                  "Shared Hit Blocks": 0,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                },
+                {
+                  "Node Type": "Recursive Union",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE chains",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.0,
+                  "Total Cost": 65164.54,
+                  "Plan Rows": 193047,
+                  "Plan Width": 116,
+                  "Actual Startup Time": 0.02,
+                  "Actual Total Time": 8.989,
+                  "Actual Rows": 11030,
+                  "Actual Loops": 1,
+                  "Shared Hit Blocks": 326,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Nested Loop",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 0.0,
+                      "Total Cost": 402.35,
+                      "Plan Rows": 10607,
+                      "Plan Width": 116,
+                      "Actual Startup Time": 0.02,
+                      "Actual Total Time": 3.39,
+                      "Actual Rows": 10660,
+                      "Actual Loops": 1,
+                      "Inner Unique": false,
+                      "Shared Hit Blocks": 163,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "CTE Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "CTE Name": "parameters",
+                          "Alias": "p_1",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 0.03,
+                          "Plan Rows": 1,
+                          "Plan Width": 0,
+                          "Actual Startup Time": 0.005,
+                          "Actual Total Time": 0.006,
+                          "Actual Rows": 1,
+                          "Actual Loops": 1,
+                          "Filter": "((target_hops >= 2) AND (target_hops <= 5) AND (temporal_condition = ANY ('{structural,non_decreasing,strictly_increasing}'::text[])))",
+                          "Rows Removed by Filter": 0,
+                          "Shared Hit Blocks": 0,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        },
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "transactions",
+                          "Alias": "t",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 296.25,
+                          "Plan Rows": 10607,
+                          "Plan Width": 40,
+                          "Actual Startup Time": 0.012,
+                          "Actual Total Time": 1.321,
+                          "Actual Rows": 10660,
+                          "Actual Loops": 1,
+                          "Filter": "(sender_id <> receiver_id)",
+                          "Rows Removed by Filter": 0,
+                          "Shared Hit Blocks": 163,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 402.85,
+                      "Total Cost": 6283.17,
+                      "Plan Rows": 18244,
+                      "Plan Width": 116,
+                      "Actual Startup Time": 1.327,
+                      "Actual Total Time": 1.447,
+                      "Actual Rows": 123,
+                      "Actual Loops": 3,
+                      "Inner Unique": false,
+                      "Hash Cond": "(c_1.last_account = t_1.sender_id)",
+                      "Join Filter": "((t_1.receiver_id <> ALL (c_1.account_ids)) AND CASE p_2.temporal_condition WHEN 'structural'::text THEN true WHEN 'non_decreasing'::text THEN (t_1.step >= c_1.last_step) WHEN 'strictly_increasing'::text THEN (t_1.step > c_1.last_step) ELSE false END)",
+                      "Rows Removed by Join Filter": 17,
+                      "Shared Hit Blocks": 163,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Nested Loop",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Join Type": "Inner",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 3447.3,
+                          "Plan Rows": 35357,
+                          "Plan Width": 168,
+                          "Actual Startup Time": 0.004,
+                          "Actual Total Time": 0.434,
+                          "Actual Rows": 3627,
+                          "Actual Loops": 3,
+                          "Inner Unique": false,
+                          "Join Filter": "(c_1.hops < p_2.target_hops)",
+                          "Rows Removed by Join Filter": 50,
+                          "Shared Hit Blocks": 0,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "CTE Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "CTE Name": "parameters",
+                              "Alias": "p_2",
+                              "Startup Cost": 0.0,
+                              "Total Cost": 0.02,
+                              "Plan Rows": 1,
+                              "Plan Width": 36,
+                              "Actual Startup Time": 0.0,
+                              "Actual Total Time": 0.0,
+                              "Actual Rows": 1,
+                              "Actual Loops": 3,
+                              "Shared Hit Blocks": 0,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            },
+                            {
+                              "Node Type": "WorkTable Scan",
+                              "Parent Relationship": "Inner",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "CTE Name": "chains",
+                              "Alias": "c_1",
+                              "Startup Cost": 0.0,
+                              "Total Cost": 2121.4,
+                              "Plan Rows": 106070,
+                              "Plan Width": 136,
+                              "Actual Startup Time": 0.0,
+                              "Actual Total Time": 0.091,
+                              "Actual Rows": 3677,
+                              "Actual Loops": 3,
+                              "Shared Hit Blocks": 0,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            }
+                          ]
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 269.6,
+                          "Total Cost": 269.6,
+                          "Plan Rows": 10660,
+                          "Plan Width": 40,
+                          "Actual Startup Time": 1.994,
+                          "Actual Total Time": 1.995,
+                          "Actual Rows": 10660,
+                          "Actual Loops": 1,
+                          "Hash Buckets": 16384,
+                          "Original Hash Buckets": 16384,
+                          "Hash Batches": 1,
+                          "Original Hash Batches": 1,
+                          "Peak Memory Usage": 885,
+                          "Shared Hit Blocks": 163,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "transactions",
+                              "Alias": "t_1",
+                              "Startup Cost": 0.0,
+                              "Total Cost": 269.6,
+                              "Plan Rows": 10660,
+                              "Plan Width": 40,
+                              "Actual Startup Time": 0.007,
+                              "Actual Total Time": 0.818,
+                              "Actual Rows": 10660,
+                              "Actual Loops": 1,
+                              "Shared Hit Blocks": 163,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "CTE Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "CTE Name": "chains",
+                  "Alias": "c",
+                  "Startup Cost": 0.0,
+                  "Total Cost": 3860.94,
+                  "Plan Rows": 193047,
+                  "Plan Width": 100,
+                  "Actual Startup Time": 0.021,
+                  "Actual Total Time": 11.565,
+                  "Actual Rows": 11030,
+                  "Actual Loops": 1,
+                  "Shared Hit Blocks": 326,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                },
+                {
+                  "Node Type": "Hash",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.02,
+                  "Total Cost": 0.02,
+                  "Plan Rows": 1,
+                  "Plan Width": 36,
+                  "Actual Startup Time": 0.004,
+                  "Actual Total Time": 0.004,
+                  "Actual Rows": 1,
+                  "Actual Loops": 1,
+                  "Hash Buckets": 1024,
+                  "Original Hash Buckets": 1024,
+                  "Hash Batches": 1,
+                  "Original Hash Batches": 1,
+                  "Peak Memory Usage": 9,
+                  "Shared Hit Blocks": 0,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "CTE Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "CTE Name": "parameters",
+                      "Alias": "p",
+                      "Startup Cost": 0.0,
+                      "Total Cost": 0.02,
+                      "Plan Rows": 1,
+                      "Plan Width": 36,
+                      "Actual Startup Time": 0.0,
+                      "Actual Total Time": 0.001,
+                      "Actual Rows": 1,
+                      "Actual Loops": 1,
+                      "Shared Hit Blocks": 0,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 272,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.18,
+            "Triggers": [],
+            "Execution Time": 12.687
+          }
+        ],
+        "operators": [
+          "CTE Scan",
+          "Hash",
+          "Hash Join",
+          "Nested Loop",
+          "Recursive Union",
+          "Result",
+          "Seq Scan",
+          "WorkTable Scan"
+        ],
+        "indexes": []
+      },
+      "cycle": {
+        "group": [
+          "cycle",
+          3,
+          "non_decreasing"
+        ],
+        "plan": [
+          {
+            "Plan": {
+              "Node Type": "Hash Join",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 63239.64,
+              "Total Cost": 64522.86,
+              "Plan Rows": 128,
+              "Plan Width": 132,
+              "Actual Startup Time": 11.446,
+              "Actual Total Time": 11.542,
+              "Actual Rows": 10,
+              "Actual Loops": 1,
+              "Inner Unique": false,
+              "Hash Cond": "(c.hops = p.target_hops)",
+              "Join Filter": "CASE WHEN (p.temporal_condition = 'structural'::text) THEN true ELSE EXISTS(SubPlan 4) END",
+              "Rows Removed by Join Filter": 0,
+              "Shared Hit Blocks": 326,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Result",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE parameters",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.0,
+                  "Total Cost": 0.01,
+                  "Plan Rows": 1,
+                  "Plan Width": 36,
+                  "Actual Startup Time": 0.0,
+                  "Actual Total Time": 0.001,
+                  "Actual Rows": 1,
+                  "Actual Loops": 1,
+                  "Shared Hit Blocks": 0,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                },
+                {
+                  "Node Type": "Recursive Union",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE cycles",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.0,
+                  "Total Cost": 63239.59,
+                  "Plan Rows": 51147,
+                  "Plan Width": 112,
+                  "Actual Startup Time": 0.01,
+                  "Actual Total Time": 8.594,
+                  "Actual Rows": 10860,
+                  "Actual Loops": 1,
+                  "Shared Hit Blocks": 326,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Nested Loop",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 0.0,
+                      "Total Cost": 402.35,
+                      "Plan Rows": 10607,
+                      "Plan Width": 112,
+                      "Actual Startup Time": 0.009,
+                      "Actual Total Time": 3.1,
+                      "Actual Rows": 10660,
+                      "Actual Loops": 1,
+                      "Inner Unique": false,
+                      "Shared Hit Blocks": 163,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "CTE Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "CTE Name": "parameters",
+                          "Alias": "p_1",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 0.03,
+                          "Plan Rows": 1,
+                          "Plan Width": 0,
+                          "Actual Startup Time": 0.002,
+                          "Actual Total Time": 0.003,
+                          "Actual Rows": 1,
+                          "Actual Loops": 1,
+                          "Filter": "((target_hops >= 2) AND (target_hops <= 5) AND (temporal_condition = ANY ('{structural,non_decreasing,strictly_increasing}'::text[])))",
+                          "Rows Removed by Filter": 0,
+                          "Shared Hit Blocks": 0,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        },
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "transactions",
+                          "Alias": "t",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 296.25,
+                          "Plan Rows": 10607,
+                          "Plan Width": 40,
+                          "Actual Startup Time": 0.005,
+                          "Actual Total Time": 1.048,
+                          "Actual Rows": 10660,
+                          "Actual Loops": 1,
+                          "Filter": "(sender_id <> receiver_id)",
+                          "Rows Removed by Filter": 0,
+                          "Shared Hit Blocks": 163,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 402.85,
+                      "Total Cost": 6232.58,
+                      "Plan Rows": 4054,
+                      "Plan Width": 112,
+                      "Actual Startup Time": 1.341,
+                      "Actual Total Time": 1.44,
+                      "Actual Rows": 67,
+                      "Actual Loops": 3,
+                      "Inner Unique": false,
+                      "Hash Cond": "(c_1.last_account = t_1.sender_id)",
+                      "Join Filter": "(((t_1.transaction_id)::text > (c_1.transaction_ids[1])::text) AND ((((c_1.hops + 1) = p_2.target_hops) AND (t_1.receiver_id = c_1.account_ids[1])) OR (((c_1.hops + 1) < p_2.target_hops) AND (t_1.receiver_id <> ALL (c_1.account_ids)))))",
+                      "Rows Removed by Join Filter": 63,
+                      "Shared Hit Blocks": 163,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Nested Loop",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Join Type": "Inner",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 3447.3,
+                          "Plan Rows": 35357,
+                          "Plan Width": 136,
+                          "Actual Startup Time": 0.002,
+                          "Actual Total Time": 0.419,
+                          "Actual Rows": 3617,
+                          "Actual Loops": 3,
+                          "Inner Unique": false,
+                          "Join Filter": "(c_1.hops < p_2.target_hops)",
+                          "Rows Removed by Join Filter": 3,
+                          "Shared Hit Blocks": 0,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "CTE Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "CTE Name": "parameters",
+                              "Alias": "p_2",
+                              "Startup Cost": 0.0,
+                              "Total Cost": 0.02,
+                              "Plan Rows": 1,
+                              "Plan Width": 4,
+                              "Actual Startup Time": 0.0,
+                              "Actual Total Time": 0.0,
+                              "Actual Rows": 1,
+                              "Actual Loops": 3,
+                              "Shared Hit Blocks": 0,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            },
+                            {
+                              "Node Type": "WorkTable Scan",
+                              "Parent Relationship": "Inner",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "CTE Name": "cycles",
+                              "Alias": "c_1",
+                              "Startup Cost": 0.0,
+                              "Total Cost": 2121.4,
+                              "Plan Rows": 106070,
+                              "Plan Width": 132,
+                              "Actual Startup Time": 0.0,
+                              "Actual Total Time": 0.091,
+                              "Actual Rows": 3620,
+                              "Actual Loops": 3,
+                              "Shared Hit Blocks": 0,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            }
+                          ]
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 269.6,
+                          "Total Cost": 269.6,
+                          "Plan Rows": 10660,
+                          "Plan Width": 40,
+                          "Actual Startup Time": 2.004,
+                          "Actual Total Time": 2.004,
+                          "Actual Rows": 10660,
+                          "Actual Loops": 1,
+                          "Hash Buckets": 16384,
+                          "Original Hash Buckets": 16384,
+                          "Hash Batches": 1,
+                          "Original Hash Batches": 1,
+                          "Peak Memory Usage": 885,
+                          "Shared Hit Blocks": 163,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "transactions",
+                              "Alias": "t_1",
+                              "Startup Cost": 0.0,
+                              "Total Cost": 269.6,
+                              "Plan Rows": 10660,
+                              "Plan Width": 40,
+                              "Actual Startup Time": 0.01,
+                              "Actual Total Time": 0.809,
+                              "Actual Rows": 10660,
+                              "Actual Loops": 1,
+                              "Shared Hit Blocks": 163,
+                              "Shared Read Blocks": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Dirtied Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "CTE Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "CTE Name": "cycles",
+                  "Alias": "c",
+                  "Startup Cost": 0.0,
+                  "Total Cost": 1022.94,
+                  "Plan Rows": 51147,
+                  "Plan Width": 100,
+                  "Actual Startup Time": 0.01,
+                  "Actual Total Time": 10.894,
+                  "Actual Rows": 10860,
+                  "Actual Loops": 1,
+                  "Shared Hit Blocks": 326,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                },
+                {
+                  "Node Type": "Hash",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0.02,
+                  "Total Cost": 0.02,
+                  "Plan Rows": 1,
+                  "Plan Width": 36,
+                  "Actual Startup Time": 0.004,
+                  "Actual Total Time": 0.004,
+                  "Actual Rows": 1,
+                  "Actual Loops": 1,
+                  "Hash Buckets": 1024,
+                  "Original Hash Buckets": 1024,
+                  "Hash Batches": 1,
+                  "Original Hash Batches": 1,
+                  "Peak Memory Usage": 9,
+                  "Shared Hit Blocks": 0,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "CTE Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "CTE Name": "parameters",
+                      "Alias": "p",
+                      "Startup Cost": 0.0,
+                      "Total Cost": 0.02,
+                      "Plan Rows": 1,
+                      "Plan Width": 36,
+                      "Actual Startup Time": 0.001,
+                      "Actual Total Time": 0.001,
+                      "Actual Rows": 1,
+                      "Actual Loops": 1,
+                      "Shared Hit Blocks": 0,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Function Scan",
+                  "Parent Relationship": "SubPlan",
+                  "Subplan Name": "SubPlan 4",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Function Name": "generate_series",
+                  "Alias": "rotation",
+                  "Startup Cost": 0.01,
+                  "Total Cost": 125.01,
+                  "Plan Rows": 500,
+                  "Plan Width": 0,
+                  "Actual Startup Time": 0.002,
+                  "Actual Total Time": 0.002,
+                  "Actual Rows": 1,
+                  "Actual Loops": 10,
+                  "Filter": "(NOT EXISTS(SubPlan 3))",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 0,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Function Scan",
+                      "Parent Relationship": "SubPlan",
+                      "Subplan Name": "SubPlan 3",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Function Name": "generate_series",
+                      "Alias": "adjacency",
+                      "Startup Cost": 0.01,
+                      "Total Cost": 55.01,
+                      "Plan Rows": 500,
+                      "Plan Width": 0,
+                      "Actual Startup Time": 0.001,
+                      "Actual Total Time": 0.001,
+                      "Actual Rows": 0,
+                      "Actual Loops": 10,
+                      "Filter": "CASE p.temporal_condition WHEN 'non_decreasing'::text THEN ((c.transaction_steps)[(mod(((rotation.start_index + pair_index) + 1), c.hops) + 1)] < (c.transaction_steps)[(mod((rotation.start_index + pair_index), c.hops) + 1)]) WHEN 'strictly_increasing'::text THEN ((c.transaction_steps)[(mod(((rotation.start_index + pair_index) + 1), c.hops) + 1)] <= (c.transaction_steps)[(mod((rotation.start_index + pair_index), c.hops) + 1)]) ELSE NULL::boolean END",
+                      "Rows Removed by Filter": 2,
+                      "Shared Hit Blocks": 0,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.252,
+            "Triggers": [],
+            "Execution Time": 11.998
+          }
+        ],
+        "operators": [
+          "CTE Scan",
+          "Function Scan",
+          "Hash",
+          "Hash Join",
+          "Nested Loop",
+          "Recursive Union",
+          "Result",
+          "Seq Scan",
+          "WorkTable Scan"
+        ],
+        "indexes": []
+      },
+      "fanout": {
+        "group": [
+          "fanout",
+          5,
+          ""
+        ],
+        "plan": [
+          {
+            "Plan": {
+              "Node Type": "Subquery Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Alias": "outgoing",
+              "Startup Cost": 982.75,
+              "Total Cost": 1251.9,
+              "Plan Rows": 3440,
+              "Plan Width": 52,
+              "Actual Startup Time": 24.94,
+              "Actual Total Time": 25.008,
+              "Actual Rows": 30,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 166,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Aggregate",
+                  "Strategy": "Sorted",
+                  "Partial Mode": "Simple",
+                  "Parent Relationship": "Subquery",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 982.75,
+                  "Total Cost": 1243.3,
+                  "Plan Rows": 3440,
+                  "Plan Width": 44,
+                  "Actual Startup Time": 24.939,
+                  "Actual Total Time": 25.005,
+                  "Actual Rows": 30,
+                  "Actual Loops": 1,
+                  "Group Key": [
+                    "transactions.sender_id"
+                  ],
+                  "Filter": "(cardinality(array_agg(DISTINCT transactions.receiver_id)) >= 5)",
+                  "Rows Removed by Filter": 10290,
+                  "Shared Hit Blocks": 166,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Sort",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 982.75,
+                      "Total Cost": 1009.4,
+                      "Plan Rows": 10660,
+                      "Plan Width": 24,
+                      "Actual Startup Time": 21.728,
+                      "Actual Total Time": 22.016,
+                      "Actual Rows": 10660,
+                      "Actual Loops": 1,
+                      "Sort Key": [
+                        "transactions.sender_id",
+                        "transactions.receiver_id"
+                      ],
+                      "Sort Method": "quicksort",
+                      "Sort Space Used": 814,
+                      "Sort Space Type": "Memory",
+                      "Shared Hit Blocks": 166,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "transactions",
+                          "Alias": "transactions",
+                          "Startup Cost": 0.0,
+                          "Total Cost": 269.6,
+                          "Plan Rows": 10660,
+                          "Plan Width": 24,
+                          "Actual Startup Time": 0.004,
+                          "Actual Total Time": 0.747,
+                          "Actual Rows": 10660,
+                          "Actual Loops": 1,
+                          "Shared Hit Blocks": 163,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 14,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.103,
+            "Triggers": [],
+            "Execution Time": 25.109
+          }
+        ],
+        "operators": [
+          "Aggregate",
+          "Seq Scan",
+          "Sort",
+          "Subquery Scan"
+        ],
+        "indexes": []
+      }
+    },
+    "neo4j": {
+      "chain": {
+        "group": [
+          "chain",
+          3,
+          "structural"
+        ],
+        "profile": {
+          "args": {
+            "GlobalMemory": 8920,
+            "planner-impl": "IDP",
+            "Memory": 0,
+            "string-representation": "Cypher 25\r\n\r\nPlanner COST\r\n\r\nRuntime PIPELINED\r\n\r\nRuntime version 2026.10.2\r\n\r\nBatch size 1024\r\n\r\n+-----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| Operator              | Id | Details                                                                                              | Estimated Rows | Rows  | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Time (ms) | Pipeline            |\r\n+-----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| +ProduceResults       |  0 | hops, condition, transaction_ids, account_ids, transaction_steps                                     |           1499 |   150 |       0 |              0 |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Projection           |  1 | $condition AS condition, size(transfers) AS hops,                                                    |           1499 |   150 |    2100 |                |                        |           |                     |\r\n| |                     |    | [account IN accounts | account.account_id] AS account_ids,                                           |                |       |         |                |                        |           |                     |\r\n| |                     |    | [transfer IN transfers | transfer.transaction_id] AS transaction_ids, steps AS transaction_steps     |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Filter               |  2 | CoerceToPredicate(CASE $condition                                                                    |           1499 |   150 |       0 |                |                        |           |                     |\r\n| |                     |    |   WHEN $autostring_0 THEN true                                                                       |                |       |         |                |                        |           |                     |\r\n| |                     |    |   WHEN $autostring_1 THEN all(i IN range($autoint_3, size(steps) - $autoint_4) WHERE steps[i] >= ste |                |       |         |                |                        |           |                     |\r\n| |                     |    | ps[i - $autoint_2])                                                                                  |                |       |         |                |                        |           |                     |\r\n| |                     |    |   WHEN $autostring_5 THEN all(i IN range($autoint_7, size(steps) - $autoint_8) WHERE steps[i] > step |                |       |         |                |                        |           |                     |\r\n| |                     |    | s[i - $autoint_6])                                                                                   |                |       |         |                |                        |           |                     |\r\n| |                     |    |   ELSE false                                                                                         |                |       |         |                |                        |           |                     |\r\n| |                     |    | END)                                                                                                 |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Projection           |  3 | [transfer IN transfers | transfer.step] AS steps                                                     |           1999 |   150 |     900 |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Filter               |  4 | all(account IN accounts WHERE account:Account)                                                       |           1999 |   150 |    1200 |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Projection           |  5 | nodes((anon_0)-[anon_9*]->(anon_4)) AS accounts,                                                     |           2665 |   150 |       0 |                |                        |           |                     |\r\n| |                     |    | relationships((anon_0)-[anon_9*]->(anon_4)) AS transfers                                             |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Filter               |  6 | anon_4:Account                                                                                       |           2665 |   150 |     300 |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +VarLengthExpand(All) |  7 | p = (anon_0)-[anon_9:TRANSFERRED_TO*3]->(anon_4) WHERE all(anon_20 IN relationships(p) WHERE NOT sta |           2665 |   150 |   42645 |           8432 |                40361/0 |    31.528 | Fused in Pipeline 1 |\r\n| |                     |    | rtNode(anon_20) = endNode(anon_20))                                                                  |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| +NodeByLabelScan      |  8 | anon_0:Account                                                                                       |          20685 | 20685 |   20686 |            376 |                    1/0 |     1.358 | In Pipeline 0       |\r\n+-----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n\r\nTotal database accesses: 67831, total allocated memory: 8920\r\n",
+            "runtime": "PIPELINED",
+            "runtime-impl": "PIPELINED",
+            "version": "25",
+            "DbHits": 0,
+            "batch-size": 1024,
+            "Details": "hops, condition, transaction_ids, account_ids, transaction_steps",
+            "planner-version": "2026.10.2",
+            "PipelineInfo": "Fused in Pipeline 1",
+            "runtime-version": "2026.10.2",
+            "Id": 0,
+            "EstimatedRows": 1499.319736679797,
+            "planner": "COST",
+            "Rows": 150
+          },
+          "children": [
+            {
+              "args": {
+                "Id": 1,
+                "Details": "$condition AS condition, size(transfers) AS hops, [account IN accounts | account.account_id] AS account_ids, [transfer IN transfers | transfer.transaction_id] AS transaction_ids, steps AS transaction_steps",
+                "EstimatedRows": 1499.319736679797,
+                "PipelineInfo": "Fused in Pipeline 1",
+                "DbHits": 2100,
+                "Rows": 150
+              },
+              "children": [
+                {
+                  "args": {
+                    "Id": 2,
+                    "Details": "CoerceToPredicate(CASE $condition\n  WHEN $autostring_0 THEN true\n  WHEN $autostring_1 THEN all(i IN range($autoint_3, size(steps) - $autoint_4) WHERE steps[i] >= steps[i - $autoint_2])\n  WHEN $autostring_5 THEN all(i IN range($autoint_7, size(steps) - $autoint_8) WHERE steps[i] > steps[i - $autoint_6])\n  ELSE false\nEND)",
+                    "EstimatedRows": 1499.319736679797,
+                    "PipelineInfo": "Fused in Pipeline 1",
+                    "DbHits": 0,
+                    "Rows": 150
+                  },
+                  "children": [
+                    {
+                      "args": {
+                        "Id": 3,
+                        "Details": "[transfer IN transfers | transfer.step] AS steps",
+                        "EstimatedRows": 1999.0929822397293,
+                        "PipelineInfo": "Fused in Pipeline 1",
+                        "DbHits": 900,
+                        "Rows": 150
+                      },
+                      "children": [
+                        {
+                          "args": {
+                            "Id": 4,
+                            "Details": "all(account IN accounts WHERE account:Account)",
+                            "EstimatedRows": 1999.0929822397293,
+                            "PipelineInfo": "Fused in Pipeline 1",
+                            "DbHits": 1200,
+                            "Rows": 150
+                          },
+                          "children": [
+                            {
+                              "args": {
+                                "Id": 5,
+                                "Details": "nodes((anon_0)-[anon_9*]->(anon_4)) AS accounts, relationships((anon_0)-[anon_9*]->(anon_4)) AS transfers",
+                                "EstimatedRows": 2665.4573096529725,
+                                "PipelineInfo": "Fused in Pipeline 1",
+                                "DbHits": 0,
+                                "Rows": 150
+                              },
+                              "children": [
+                                {
+                                  "args": {
+                                    "Id": 6,
+                                    "Details": "anon_4:Account",
+                                    "EstimatedRows": 2665.4573096529725,
+                                    "PipelineInfo": "Fused in Pipeline 1",
+                                    "DbHits": 300,
+                                    "Rows": 150
+                                  },
+                                  "children": [
+                                    {
+                                      "args": {
+                                        "Details": "p = (anon_0)-[anon_9:TRANSFERRED_TO*3]->(anon_4) WHERE all(anon_20 IN relationships(p) WHERE NOT startNode(anon_20) = endNode(anon_20))",
+                                        "PipelineInfo": "Fused in Pipeline 1",
+                                        "Memory": 8432,
+                                        "Time": 31528479,
+                                        "Id": 7,
+                                        "EstimatedRows": 2665.4573096529725,
+                                        "PageCacheMisses": 0,
+                                        "DbHits": 42645,
+                                        "Rows": 150,
+                                        "PageCacheHits": 40361
+                                      },
+                                      "pageCacheMisses": 0,
+                                      "children": [
+                                        {
+                                          "args": {
+                                            "Details": "anon_0:Account",
+                                            "PipelineInfo": "In Pipeline 0",
+                                            "Memory": 376,
+                                            "Time": 1358400,
+                                            "Id": 8,
+                                            "EstimatedRows": 20685.0,
+                                            "PageCacheMisses": 0,
+                                            "DbHits": 20686,
+                                            "Rows": 20685,
+                                            "PageCacheHits": 1
+                                          },
+                                          "pageCacheMisses": 0,
+                                          "dbHits": 20686,
+                                          "identifiers": [
+                                            "anon_0"
+                                          ],
+                                          "operatorType": "NodeByLabelScan@neo4j",
+                                          "time": 1358400,
+                                          "rows": 20685,
+                                          "pageCacheHitRatio": 1.0,
+                                          "pageCacheHits": 1
+                                        }
+                                      ],
+                                      "dbHits": 42645,
+                                      "identifiers": [
+                                        "anon_0",
+                                        "anon_9",
+                                        "anon_4"
+                                      ],
+                                      "operatorType": "VarLengthExpand(All)@neo4j",
+                                      "time": 31528479,
+                                      "rows": 150,
+                                      "pageCacheHitRatio": 1.0,
+                                      "pageCacheHits": 40361
+                                    }
+                                  ],
+                                  "dbHits": 300,
+                                  "identifiers": [
+                                    "anon_0",
+                                    "anon_9",
+                                    "anon_4"
+                                  ],
+                                  "operatorType": "Filter@neo4j",
+                                  "rows": 150
+                                }
+                              ],
+                              "dbHits": 0,
+                              "identifiers": [
+                                "anon_4",
+                                "anon_0",
+                                "anon_9",
+                                "transfers",
+                                "accounts"
+                              ],
+                              "operatorType": "Projection@neo4j",
+                              "rows": 150
+                            }
+                          ],
+                          "dbHits": 1200,
+                          "identifiers": [
+                            "anon_4",
+                            "anon_0",
+                            "anon_9",
+                            "transfers",
+                            "accounts"
+                          ],
+                          "operatorType": "Filter@neo4j",
+                          "rows": 150
+                        }
+                      ],
+                      "dbHits": 900,
+                      "identifiers": [
+                        "anon_4",
+                        "anon_0",
+                        "anon_9",
+                        "steps",
+                        "transfers",
+                        "accounts"
+                      ],
+                      "operatorType": "Projection@neo4j",
+                      "rows": 150
+                    }
+                  ],
+                  "dbHits": 0,
+                  "identifiers": [
+                    "anon_4",
+                    "anon_0",
+                    "anon_9",
+                    "steps",
+                    "transfers",
+                    "accounts"
+                  ],
+                  "operatorType": "Filter@neo4j",
+                  "rows": 150
+                }
+              ],
+              "dbHits": 2100,
+              "identifiers": [
+                "account_ids",
+                "anon_4",
+                "anon_0",
+                "anon_9",
+                "condition",
+                "transaction_steps",
+                "hops",
+                "steps",
+                "transfers",
+                "transaction_ids",
+                "accounts"
+              ],
+              "operatorType": "Projection@neo4j",
+              "rows": 150
+            }
+          ],
+          "dbHits": 0,
+          "identifiers": [
+            "account_ids",
+            "anon_4",
+            "anon_0",
+            "anon_9",
+            "condition",
+            "transaction_steps",
+            "hops",
+            "steps",
+            "transfers",
+            "transaction_ids",
+            "accounts"
+          ],
+          "operatorType": "ProduceResults@neo4j",
+          "rows": 150
+        },
+        "operators": [
+          "Filter@neo4j",
+          "NodeByLabelScan@neo4j",
+          "ProduceResults@neo4j",
+          "Projection@neo4j",
+          "VarLengthExpand(All)@neo4j"
+        ],
+        "index_operators": []
+      },
+      "cycle": {
+        "group": [
+          "cycle",
+          3,
+          "non_decreasing"
+        ],
+        "profile": {
+          "args": {
+            "GlobalMemory": 336,
+            "planner-impl": "IDP",
+            "Memory": 0,
+            "string-representation": "Cypher 25\r\n\r\nPlanner COST\r\n\r\nRuntime PIPELINED\r\n\r\nRuntime version 2026.10.2\r\n\r\nBatch size 1024\r\n\r\n+-----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| Operator              | Id | Details                                                                                              | Estimated Rows | Rows  | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Time (ms) | Pipeline            |\r\n+-----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| +ProduceResults       |  0 | hops, condition, transaction_ids, account_ids, transaction_steps                                     |             87 |    10 |       0 |              0 |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Projection           |  1 | $condition AS condition, [account IN accounts | account.account_id] AS account_ids,                  |             87 |    10 |      80 |                |                        |           |                     |\r\n| |                     |    | ids AS transaction_ids, steps AS transaction_steps                                                   |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Filter               |  2 | all(i IN range($autoint_2, hops - $autoint_3) WHERE single(j IN range($autoint_0, hops - $autoint_1) |             87 |    10 |      60 |                |                        |           |                     |\r\n| |                     |    |  WHERE accounts[i] = accounts[j])) AND all(i IN range($autoint_5, hops - $autoint_6) WHERE ids[$auto |                |       |         |                |                        |           |                     |\r\n| |                     |    | int_4] < ids[i]) AND CoerceToPredicate(CASE $condition                                               |                |       |         |                |                        |           |                     |\r\n| |                     |    |   WHEN $autostring_7 THEN true                                                                       |                |       |         |                |                        |           |                     |\r\n| |                     |    |   WHEN $autostring_8 THEN any(start_index IN range($autoint_12, hops - $autoint_13) WHERE all(i IN r |                |       |         |                |                        |           |                     |\r\n| |                     |    | ange($autoint_10, hops - $autoint_11) WHERE steps[(start_index + i) % hops] <= steps[((start_index + |                |       |         |                |                        |           |                     |\r\n| |                     |    |  i) + $autoint_9) % hops]))                                                                          |                |       |         |                |                        |           |                     |\r\n| |                     |    |   WHEN $autostring_14 THEN any(start_index IN range($autoint_18, hops - $autoint_19) WHERE all(i IN  |                |       |         |                |                        |           |                     |\r\n| |                     |    | range($autoint_16, hops - $autoint_17) WHERE steps[(start_index + i) % hops] < steps[((start_index + |                |       |         |                |                        |           |                     |\r\n| |                     |    |  i) + $autoint_15) % hops]))                                                                         |                |       |         |                |                        |           |                     |\r\n| |                     |    |   ELSE false                                                                                         |                |       |         |                |                        |           |                     |\r\n| |                     |    | END) AND all(i IN range($autoint_2, hops - $autoint_3) WHERE accounts[i]:Account)                    |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Projection           |  3 | [transfer IN transfers | transfer.step] AS steps,                                                    |            275 |    30 |     360 |                |                        |           |                     |\r\n| |                     |    | [transfer IN transfers | transfer.transaction_id] AS ids, size(transfers) AS hops                    |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Projection           |  4 | nodes((start)-[anon_7*]->(finish)) AS accounts,                                                      |            275 |    30 |       0 |                |                        |           |                     |\r\n| |                     |    | relationships((start)-[anon_7*]->(finish)) AS transfers                                              |                |       |         |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Filter               |  5 | finish = start AND finish:Account                                                                    |            275 |    30 |      60 |                |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +VarLengthExpand(All) |  6 | (start)-[anon_7:TRANSFERRED_TO*3]->(finish)                                                          |           2747 |   180 |   42685 |            128 |                        |           |                     |\r\n| |                     +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +NodeByLabelScan      |  7 | start:Account                                                                                        |          20685 | 20685 |   20686 |            248 |                40297/0 |    25.151 | Fused in Pipeline 0 |\r\n+-----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n\r\nTotal database accesses: 63931, total allocated memory: 336\r\n",
+            "runtime": "PIPELINED",
+            "runtime-impl": "PIPELINED",
+            "version": "25",
+            "DbHits": 0,
+            "batch-size": 1024,
+            "Details": "hops, condition, transaction_ids, account_ids, transaction_steps",
+            "planner-version": "2026.10.2",
+            "PipelineInfo": "Fused in Pipeline 0",
+            "runtime-version": "2026.10.2",
+            "Id": 0,
+            "EstimatedRows": 86.91829548236018,
+            "planner": "COST",
+            "Rows": 10
+          },
+          "children": [
+            {
+              "args": {
+                "Id": 1,
+                "Details": "$condition AS condition, [account IN accounts | account.account_id] AS account_ids, ids AS transaction_ids, steps AS transaction_steps",
+                "EstimatedRows": 86.91829548236018,
+                "PipelineInfo": "Fused in Pipeline 0",
+                "DbHits": 80,
+                "Rows": 10
+              },
+              "children": [
+                {
+                  "args": {
+                    "Id": 2,
+                    "Details": "all(i IN range($autoint_2, hops - $autoint_3) WHERE single(j IN range($autoint_0, hops - $autoint_1) WHERE accounts[i] = accounts[j])) AND all(i IN range($autoint_5, hops - $autoint_6) WHERE ids[$autoint_4] < ids[i]) AND CoerceToPredicate(CASE $condition\n  WHEN $autostring_7 THEN true\n  WHEN $autostring_8 THEN any(start_index IN range($autoint_12, hops - $autoint_13) WHERE all(i IN range($autoint_10, hops - $autoint_11) WHERE steps[(start_index + i) % hops] <= steps[((start_index + i) + $autoint_9) % hops]))\n  WHEN $autostring_14 THEN any(start_index IN range($autoint_18, hops - $autoint_19) WHERE all(i IN range($autoint_16, hops - $autoint_17) WHERE steps[(start_index + i) % hops] < steps[((start_index + i) + $autoint_15) % hops]))\n  ELSE false\nEND) AND all(i IN range($autoint_2, hops - $autoint_3) WHERE accounts[i]:Account)",
+                    "EstimatedRows": 86.91829548236018,
+                    "PipelineInfo": "Fused in Pipeline 0",
+                    "DbHits": 60,
+                    "Rows": 10
+                  },
+                  "children": [
+                    {
+                      "args": {
+                        "Id": 3,
+                        "Details": "[transfer IN transfers | transfer.step] AS steps, [transfer IN transfers | transfer.transaction_id] AS ids, size(transfers) AS hops",
+                        "EstimatedRows": 274.7047363393112,
+                        "PipelineInfo": "Fused in Pipeline 0",
+                        "DbHits": 360,
+                        "Rows": 30
+                      },
+                      "children": [
+                        {
+                          "args": {
+                            "Id": 4,
+                            "Details": "nodes((start)-[anon_7*]->(finish)) AS accounts, relationships((start)-[anon_7*]->(finish)) AS transfers",
+                            "EstimatedRows": 274.7047363393112,
+                            "PipelineInfo": "Fused in Pipeline 0",
+                            "DbHits": 0,
+                            "Rows": 30
+                          },
+                          "children": [
+                            {
+                              "args": {
+                                "Id": 5,
+                                "Details": "finish = start AND finish:Account",
+                                "EstimatedRows": 274.7047363393112,
+                                "PipelineInfo": "Fused in Pipeline 0",
+                                "DbHits": 60,
+                                "Rows": 30
+                              },
+                              "children": [
+                                {
+                                  "args": {
+                                    "Details": "(start)-[anon_7:TRANSFERRED_TO*3]->(finish)",
+                                    "Memory": 128,
+                                    "PipelineInfo": "Fused in Pipeline 0",
+                                    "Id": 6,
+                                    "EstimatedRows": 2747.0473633931115,
+                                    "DbHits": 42685,
+                                    "Rows": 180
+                                  },
+                                  "children": [
+                                    {
+                                      "args": {
+                                        "Details": "start:Account",
+                                        "PipelineInfo": "Fused in Pipeline 0",
+                                        "Memory": 248,
+                                        "Time": 25150900,
+                                        "Id": 7,
+                                        "EstimatedRows": 20685.0,
+                                        "PageCacheMisses": 0,
+                                        "DbHits": 20686,
+                                        "Rows": 20685,
+                                        "PageCacheHits": 40297
+                                      },
+                                      "pageCacheMisses": 0,
+                                      "dbHits": 20686,
+                                      "identifiers": [
+                                        "start"
+                                      ],
+                                      "operatorType": "NodeByLabelScan@neo4j",
+                                      "time": 25150900,
+                                      "rows": 20685,
+                                      "pageCacheHitRatio": 1.0,
+                                      "pageCacheHits": 40297
+                                    }
+                                  ],
+                                  "dbHits": 42685,
+                                  "identifiers": [
+                                    "start",
+                                    "anon_7",
+                                    "finish"
+                                  ],
+                                  "operatorType": "VarLengthExpand(All)@neo4j",
+                                  "rows": 180
+                                }
+                              ],
+                              "dbHits": 60,
+                              "identifiers": [
+                                "start",
+                                "anon_7",
+                                "finish"
+                              ],
+                              "operatorType": "Filter@neo4j",
+                              "rows": 30
+                            }
+                          ],
+                          "dbHits": 0,
+                          "identifiers": [
+                            "finish",
+                            "anon_7",
+                            "transfers",
+                            "start",
+                            "accounts"
+                          ],
+                          "operatorType": "Projection@neo4j",
+                          "rows": 30
+                        }
+                      ],
+                      "dbHits": 360,
+                      "identifiers": [
+                        "finish",
+                        "anon_7",
+                        "hops",
+                        "steps",
+                        "start",
+                        "accounts",
+                        "ids",
+                        "transfers"
+                      ],
+                      "operatorType": "Projection@neo4j",
+                      "rows": 30
+                    }
+                  ],
+                  "dbHits": 60,
+                  "identifiers": [
+                    "finish",
+                    "anon_7",
+                    "hops",
+                    "steps",
+                    "start",
+                    "accounts",
+                    "ids",
+                    "transfers"
+                  ],
+                  "operatorType": "Filter@neo4j",
+                  "rows": 10
+                }
+              ],
+              "dbHits": 80,
+              "identifiers": [
+                "account_ids",
+                "finish",
+                "anon_7",
+                "condition",
+                "transaction_steps",
+                "hops",
+                "steps",
+                "start",
+                "transaction_ids",
+                "accounts",
+                "ids",
+                "transfers"
+              ],
+              "operatorType": "Projection@neo4j",
+              "rows": 10
+            }
+          ],
+          "dbHits": 0,
+          "identifiers": [
+            "account_ids",
+            "finish",
+            "anon_7",
+            "condition",
+            "transaction_steps",
+            "hops",
+            "steps",
+            "start",
+            "transaction_ids",
+            "accounts",
+            "ids",
+            "transfers"
+          ],
+          "operatorType": "ProduceResults@neo4j",
+          "rows": 10
+        },
+        "operators": [
+          "Filter@neo4j",
+          "NodeByLabelScan@neo4j",
+          "ProduceResults@neo4j",
+          "Projection@neo4j",
+          "VarLengthExpand(All)@neo4j"
+        ],
+        "index_operators": []
+      },
+      "fanout": {
+        "group": [
+          "fanout",
+          5,
+          ""
+        ],
+        "profile": {
+          "args": {
+            "GlobalMemory": 6165448,
+            "planner-impl": "IDP",
+            "Memory": 0,
+            "string-representation": "Cypher 25\r\n\r\nPlanner COST\r\n\r\nRuntime PIPELINED\r\n\r\nRuntime version 2026.10.2\r\n\r\nBatch size 1024\r\n\r\n+-------------------------------+----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| Operator                      | Id | Details                                                                                | Estimated Rows | Rows  | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Time (ms) | Pipeline            |\r\n+-------------------------------+----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| +ProduceResults               |  0 | minimum_distinct_recipients, sender, recipient_count, recipient_ids                    |             31 |    30 |       0 |              0 |                    0/0 |     0.286 |                     |\r\n| |                             +----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+                     |\r\n| +Projection                   |  1 | $threshold AS minimum_distinct_recipients, sender_id AS sender,                        |             31 |    30 |       0 |                |                    0/0 |     0.071 |                     |\r\n| |                             |    | size(recipient_ids) AS recipient_count                                                 |                |       |         |                |                        |           |                     |\r\n| |                             +----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+                     |\r\n| +Filter                       |  2 | size(recipient_ids) >= $threshold                                                      |             31 |    30 |       0 |                |                    0/0 |     0.515 | In Pipeline 1       |\r\n| |                             +----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n| +EagerAggregation             |  3 | sender.account_id AS sender_id, collect_distinct(receiver.account_id) AS recipient_ids |            103 | 10320 |   42640 |        6165112 |                        |           |                     |\r\n| |                             +----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +Filter                       |  4 | (sender:Account AND receiver:Account)                                                  |          10660 | 10660 |   42640 |                |                        |           |                     |\r\n| |                             +----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+                        |           |                     |\r\n| +DirectedRelationshipTypeScan |  5 | (sender)-[:TRANSFERRED_TO]->(receiver)                                                 |          10660 | 10660 |   10661 |            376 |                40357/0 |    48.114 | Fused in Pipeline 0 |\r\n+-------------------------------+----+----------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-----------+---------------------+\r\n\r\nTotal database accesses: 95941, total allocated memory: 6165448\r\n",
+            "runtime": "PIPELINED",
+            "Time": 285800,
+            "runtime-impl": "PIPELINED",
+            "version": "25",
+            "DbHits": 0,
+            "batch-size": 1024,
+            "Details": "minimum_distinct_recipients, sender, recipient_count, recipient_ids",
+            "planner-version": "2026.10.2",
+            "PipelineInfo": "In Pipeline 1",
+            "runtime-version": "2026.10.2",
+            "Id": 0,
+            "EstimatedRows": 30.974182797936734,
+            "planner": "COST",
+            "PageCacheMisses": 0,
+            "Rows": 30,
+            "PageCacheHits": 0
+          },
+          "pageCacheMisses": 0,
+          "children": [
+            {
+              "args": {
+                "Details": "$threshold AS minimum_distinct_recipients, sender_id AS sender, size(recipient_ids) AS recipient_count",
+                "PipelineInfo": "In Pipeline 1",
+                "Time": 71000,
+                "Id": 1,
+                "PageCacheMisses": 0,
+                "EstimatedRows": 30.974182797936734,
+                "DbHits": 0,
+                "Rows": 30,
+                "PageCacheHits": 0
+              },
+              "pageCacheMisses": 0,
+              "children": [
+                {
+                  "args": {
+                    "Details": "size(recipient_ids) >= $threshold",
+                    "PipelineInfo": "In Pipeline 1",
+                    "Time": 514600,
+                    "Id": 2,
+                    "PageCacheMisses": 0,
+                    "EstimatedRows": 30.974182797936734,
+                    "DbHits": 0,
+                    "Rows": 30,
+                    "PageCacheHits": 0
+                  },
+                  "pageCacheMisses": 0,
+                  "children": [
+                    {
+                      "args": {
+                        "Details": "sender.account_id AS sender_id, collect_distinct(receiver.account_id) AS recipient_ids",
+                        "Memory": 6165112,
+                        "PipelineInfo": "Fused in Pipeline 0",
+                        "Id": 3,
+                        "EstimatedRows": 103.24727599312246,
+                        "DbHits": 42640,
+                        "Rows": 10320
+                      },
+                      "children": [
+                        {
+                          "args": {
+                            "Id": 4,
+                            "Details": "(sender:Account AND receiver:Account)",
+                            "EstimatedRows": 10660.0,
+                            "PipelineInfo": "Fused in Pipeline 0",
+                            "DbHits": 42640,
+                            "Rows": 10660
+                          },
+                          "children": [
+                            {
+                              "args": {
+                                "Details": "(sender)-[:TRANSFERRED_TO]->(receiver)",
+                                "PipelineInfo": "Fused in Pipeline 0",
+                                "Memory": 376,
+                                "Time": 48113989,
+                                "Id": 5,
+                                "EstimatedRows": 10660.0,
+                                "PageCacheMisses": 0,
+                                "DbHits": 10661,
+                                "Rows": 10660,
+                                "PageCacheHits": 40357
+                              },
+                              "pageCacheMisses": 0,
+                              "dbHits": 10661,
+                              "identifiers": [
+                                "sender",
+                                "receiver"
+                              ],
+                              "operatorType": "DirectedRelationshipTypeScan@neo4j",
+                              "time": 48113989,
+                              "rows": 10660,
+                              "pageCacheHitRatio": 1.0,
+                              "pageCacheHits": 40357
+                            }
+                          ],
+                          "dbHits": 42640,
+                          "identifiers": [
+                            "sender",
+                            "receiver"
+                          ],
+                          "operatorType": "Filter@neo4j",
+                          "rows": 10660
+                        }
+                      ],
+                      "dbHits": 42640,
+                      "identifiers": [
+                        "sender_id",
+                        "recipient_ids"
+                      ],
+                      "operatorType": "EagerAggregation@neo4j",
+                      "rows": 10320
+                    }
+                  ],
+                  "dbHits": 0,
+                  "identifiers": [
+                    "sender_id",
+                    "recipient_ids"
+                  ],
+                  "operatorType": "Filter@neo4j",
+                  "time": 514600,
+                  "rows": 30,
+                  "pageCacheHitRatio": 0.0,
+                  "pageCacheHits": 0
+                }
+              ],
+              "dbHits": 0,
+              "identifiers": [
+                "recipient_count",
+                "sender_id",
+                "recipient_ids",
+                "minimum_distinct_recipients",
+                "sender"
+              ],
+              "operatorType": "Projection@neo4j",
+              "time": 71000,
+              "rows": 30,
+              "pageCacheHitRatio": 0.0,
+              "pageCacheHits": 0
+            }
+          ],
+          "dbHits": 0,
+          "identifiers": [
+            "recipient_count",
+            "sender_id",
+            "recipient_ids",
+            "minimum_distinct_recipients",
+            "sender"
+          ],
+          "operatorType": "ProduceResults@neo4j",
+          "time": 285800,
+          "rows": 30,
+          "pageCacheHitRatio": 0.0,
+          "pageCacheHits": 0
+        },
+        "operators": [
+          "DirectedRelationshipTypeScan@neo4j",
+          "EagerAggregation@neo4j",
+          "Filter@neo4j",
+          "ProduceResults@neo4j",
+          "Projection@neo4j"
+        ],
+        "index_operators": []
+      }
+    }
+  },
+  "note": "Instrumented execution plans. PostgreSQL buffers and Neo4j database hits are not equivalent."
+}

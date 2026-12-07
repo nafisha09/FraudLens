@@ -20,11 +20,18 @@ Push-Location -LiteralPath $projectRoot
 try {
     & $python -B 'src/reset_databases.py' --size $Size --confirm-delete
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    foreach ($stage in @('import_postgresql.py', 'import_neo4j.py', 'verify_database_equivalence.py')) {
-        & $python -B (Join-Path 'src' $stage) --size $Size
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $python -B 'src/import_postgresql.py' --size $Size
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    $neo4jArguments = @('--size', $Size)
+    if ($Size -eq 1000000) {
+        $neo4jArguments += @('--batch-size', 1000, '--transaction-size', 2000)
     }
-    exit 0
+    & $python -B 'src/import_neo4j.py' @neo4jArguments
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    & $python -B 'src/verify_database_equivalence.py' --size $Size
+    exit $LASTEXITCODE
 }
 finally {
     Pop-Location

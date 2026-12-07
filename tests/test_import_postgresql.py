@@ -167,6 +167,17 @@ class ImportPostgreSQLTest(unittest.TestCase):
                 cursor.copy.assert_not_called()
                 self.assertFalse(self.destination.exists())
 
+    def test_large_import_streams_disk_staged_accounts_into_one_mocked_copy_transaction(self):
+        self.mock_database()
+        with patch("src.import_postgresql.resolve_dataset_paths", return_value=resolve_dataset_paths(1, self.root)), patch(
+            "src.import_postgresql.extract_unique_accounts", side_effect=AssertionError("in-memory account set"),
+        ):
+            path = import_postgresql(1_000_000, self.root)
+        self.assertEqual(self.events, ["begin", "commit"])
+        self.assertEqual([call.args[0] for call in self.account_copy.__enter__.return_value.write_row.call_args_list],
+                         [("C01",), ("C02",), ("SYN_A",), ("SYN_B",)])
+        self.assertIn("Disk account staging", json.loads(path.read_bytes())["timing_boundaries"]["account_load"])
+
     def test_wrong_target_and_missing_tables(self):
         self.identity["role_name"] = "other"
         cursor = self.mock_database()
