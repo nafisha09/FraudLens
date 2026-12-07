@@ -1,0 +1,6 @@
+transaction_type,transaction_count,unique_senders,unique_receivers,sender_receiver_overlap,unique_directed_pairs,self_transfer_transactions
+CASH_IN,1399284,1398845,446789,302,1399284,0
+CASH_OUT,2237500,2236357,488975,533,2237500,0
+DEBIT,41432,41432,38533,1,41432,0
+PAYMENT,2151495,2150401,2150401,0,2151495,0
+TRANSFER,532909,532839,237006,70,532909,0

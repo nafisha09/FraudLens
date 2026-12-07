@@ -1,0 +1,4 @@
+scope,transaction_count,unique_senders,unique_receivers,sender_receiver_overlap,unique_directed_pairs,self_transfer_transactions
+All transaction types,6362620,6353307,2722362,1769,6362620,0
+TRANSFER only,532909,532839,237006,70,532909,0
+TRANSFER and CASH_OUT,2770409,2768630,509565,686,2770409,0

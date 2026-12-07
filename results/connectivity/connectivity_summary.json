@@ -1,0 +1,92 @@
+{
+  "account_connectivity": {
+    "total_transactions": 6362620,
+    "unique_accounts": 9073900,
+    "unique_senders": 6353307,
+    "unique_receivers": 2722362,
+    "both": 1769,
+    "sender_only": 6351538,
+    "receiver_only": 2720593,
+    "both_percentage": 0.019495476035662724
+  },
+  "degree_maxima": {
+    "maximum_in_degree": 113,
+    "maximum_out_degree": 3,
+    "maximum_distinct_recipients": 3,
+    "maximum_distinct_senders": 113
+  },
+  "fanout_thresholds": {
+    "2": 9298,
+    "3": 15,
+    "5": 0,
+    "10": 0
+  },
+  "transaction_pairs": {
+    "unique_directed_pairs": 6362620,
+    "repeated_directed_pairs": 0,
+    "transactions_beyond_first": 0,
+    "max_transactions_per_directed_pair": 1,
+    "self_transfer_transactions": 0,
+    "reciprocal_unordered_pairs": 0
+  },
+  "account_prefixes": [
+    {
+      "prefix": "C",
+      "unique_accounts": 6923499,
+      "unique_senders": 6353307,
+      "unique_receivers": 571961
+    },
+    {
+      "prefix": "M",
+      "unique_accounts": 2150401,
+      "unique_senders": 0,
+      "unique_receivers": 2150401
+    },
+    {
+      "prefix": "Other",
+      "unique_accounts": 0,
+      "unique_senders": 0,
+      "unique_receivers": 0
+    }
+  ],
+  "connectivity_by_scope": [
+    {
+      "scope": "All transaction types",
+      "transaction_count": 6362620,
+      "unique_senders": 6353307,
+      "unique_receivers": 2722362,
+      "sender_receiver_overlap": 1769,
+      "unique_directed_pairs": 6362620,
+      "self_transfer_transactions": 0
+    },
+    {
+      "scope": "TRANSFER only",
+      "transaction_count": 532909,
+      "unique_senders": 532839,
+      "unique_receivers": 237006,
+      "sender_receiver_overlap": 70,
+      "unique_directed_pairs": 532909,
+      "self_transfer_transactions": 0
+    },
+    {
+      "scope": "TRANSFER and CASH_OUT",
+      "transaction_count": 2770409,
+      "unique_senders": 2768630,
+      "unique_receivers": 509565,
+      "sender_receiver_overlap": 686,
+      "unique_directed_pairs": 2770409,
+      "self_transfer_transactions": 0
+    }
+  ],
+  "definitions": {
+    "both_percentage": "Percentage of all unique accounts that both send and receive.",
+    "transaction_degree": "In-degree counts received transactions and out-degree counts sent transactions. Both distributions include zero-degree accounts.",
+    "distinct_neighbor_degree": "Counts unique recipients per sender or unique senders per receiver. Each distribution includes only its stated role.",
+    "self_transfers": "Contribute once to each degree and once to each distinct neighbor count.",
+    "repeated_directed_pairs": "Ordered account pairs with more than one transaction.",
+    "transactions_beyond_first": "Sum of pair transaction counts minus one per directed pair.",
+    "reciprocal_unordered_pairs": "Pairs of different accounts with transactions in both directions.",
+    "account_prefix": "Case-sensitive first character, grouped as C, M, or Other. Sender and receiver columns count unique accounts in each respective role.",
+    "sender_receiver_overlap": "Unique accounts appearing in both roles within the stated scope."
+  }
+}

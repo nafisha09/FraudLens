@@ -11,3 +11,5 @@ __pycache__/
 # Datasets
 data/raw/
 data/processed/
+# Local VS Code settings
+.vscode/
