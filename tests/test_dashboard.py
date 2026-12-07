@@ -13,7 +13,7 @@ from src.dashboard_data import (
     DashboardError, DatasetInfo, current_dataset, filter_performance, live_detection, load_correctness,
     load_formal_results, matches_csv,
 )
-from src.dashboard_plots import draw_match, match_geometry
+from src.dashboard_plots import ENGINE_COLORS, draw_match, interactive_match, match_geometry, runtime_chart, speedup_chart
 from src.detect_chains_postgresql import ChainMatch, read_expected_matches
 from src.detect_fanout import FanoutMatch
 from src.run_benchmarks import RAW_COLUMNS, write_table
@@ -143,6 +143,44 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(draw_match("fanout", fanout)[1], 8)
         exported = next(csv.DictReader(io.StringIO(matches_csv("fanout", [fanout]))))
         self.assertEqual(len(json.loads(exported["recipient_ids"])), 20)
+
+    def test_interactive_cycle_shows_both_directions_and_transfer_details(self):
+        cycle = ChainMatch(2, "structural", ("T1", "T2"), ("A", "B", "A"), (8, 1))
+        figure, omitted = interactive_match("cycle", cycle)
+        self.assertEqual(omitted, 0)
+        self.assertEqual(figure.layout.dragmode, "pan")
+        first, second = figure.layout.annotations
+        self.assertLess(first.x, first.ax)
+        self.assertGreater(second.x, second.ax)
+        self.assertNotEqual(first.y, second.y)
+        self.assertEqual(list(figure.data[1].customdata), [
+            "A → B<br>Transaction T1<br>Step 8",
+            "B → A<br>Transaction T2<br>Step 1",
+        ])
+
+    def test_interactive_fanout_preserves_self_transfer_and_caps_recipients(self):
+        fanout = FanoutMatch(20, "A", 20, ("A", *[f"R{i}" for i in range(19)]))
+        figure, omitted = interactive_match("fanout", fanout)
+        self.assertEqual(omitted, 8)
+        self.assertEqual(len(figure.layout.annotations), 12)
+        self.assertEqual(len(figure.data[-1].text), 12)
+        self.assertEqual(figure.data[-1].customdata[0], "Sender and recipient")
+        self.assertGreater(max(figure.data[0].y[:25]), 0)
+
+    def test_interactive_benchmark_units_colors_and_speedup(self):
+        self.benchmark_run(self.info, "named")
+        self.write(self.analysis / "source_runs.json", ["named"])
+        report = load_formal_results(self.root, "final")
+        runtime = runtime_chart(report["runtime"], "size", "Background size")
+        self.assertEqual(runtime.layout.xaxis.categoryarray, ("10K",))
+        self.assertEqual({trace.name: list(trace.y) for trace in runtime.data}, {"PostgreSQL": [4], "Neo4j": [2]})
+        self.assertEqual({trace.line.color for trace in runtime.data}, set(ENGINE_COLORS.values()))
+        variability = runtime_chart(report["runtime"], "hops", "Exact hops", variability=True)
+        self.assertTrue(all(list(trace.y) == [0] for trace in variability.data))
+        ratio = speedup_chart(report["speedup"], "hops", "Exact hops")
+        self.assertEqual(list(ratio.data[0].y), [2])
+        self.assertEqual(ratio.layout.yaxis.type, "log")
+        self.assertEqual(ratio.layout.shapes[0].y0, 1)
 
 
 if __name__ == "__main__":

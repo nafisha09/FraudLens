@@ -27,3 +27,7 @@ tmp/
 *.sqlite3-wal
 *.sqlite3-shm
 *.zip
+
+# Local dashboard screenshot captures
+dashboard_screenshots_*/
+dashboard_screenshots_*.zip

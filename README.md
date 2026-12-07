@@ -26,7 +26,7 @@ flowchart LR
     P --> T[Reference ground truth]
     T --> Q
     Q --> O[Verified reports and plans]
-    O --> A[Streamlit dashboard]
+    O --> A[FraudLens dashboard]
     PG -. Read-only live query .-> A
     N -. Read-only live query .-> A
 ```
@@ -39,9 +39,9 @@ flowchart LR
 | `experiments/` | Benchmark configuration |
 | `results/` | Sampling, validation, detection, benchmark, analysis, query plan, and verification evidence |
 | `tests/`, `docs/` | Automated tests and project documentation |
-| `app.py`, `.streamlit/` | Streamlit entry point and theme |
+| `app.py`, `.streamlit/`, `assets/` | FraudLens entry point, theme, and styles |
 
-The stack is Python 3.12.10, Psycopg 3, the Neo4j Python driver, Pandas, Matplotlib, Streamlit, and Python's standard library. SQLite is local scratch storage for exact validation or staging where needed.
+The stack is Python 3.12.10, Psycopg 3, the Neo4j Python driver, Pandas, Matplotlib, Streamlit, Plotly, and Python's standard library. FraudLens uses Plotly for interactive charts and transaction diagrams, and Pygments for SQL and Cypher syntax highlighting. SQLite is local scratch storage for exact validation or staging where needed.
 
 ## Data and setup
 
@@ -111,7 +111,7 @@ streamlit run app.py
 python -m unittest discover -s tests -q
 ```
 
-Without PowerShell activation, launch the dashboard with `.\.venv\Scripts\python.exe -m streamlit run app.py` from the root. See the [user guide](docs/user_guide.md) and [demonstration guide](docs/demonstration_guide.md).
+Without PowerShell activation, launch FraudLens with `.\.venv\Scripts\python.exe -m streamlit run app.py` from the root. Open the local URL printed by Streamlit and use the top navigation to explore Overview, Pattern Explorer, Performance, Correctness, and SQL vs Cypher. Saved evidence works offline. A live database query runs when you select **Live detection** and press **Run Detection**. See the [user guide](docs/user_guide.md) and [demonstration guide](docs/demonstration_guide.md).
 
 ## Reproducibility and limitations
 

@@ -85,6 +85,7 @@ pandocfilters==1.5.1
 parso==0.8.6
 pillow==12.2.0
 platformdirs==4.9.2
+plotly==6.6.0
 prometheus_client==0.24.1
 prompt_toolkit==3.0.52
 protobuf==7.34.1
