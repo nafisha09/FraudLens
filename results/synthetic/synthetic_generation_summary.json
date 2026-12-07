@@ -1,0 +1,133 @@
+{
+  "random_seed": 42,
+  "instances_per_config": 10,
+  "pattern_configurations": {
+    "cycle": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "chain": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "fanout": [
+      3,
+      5,
+      10,
+      20
+    ]
+  },
+  "total_planted_instances": 120,
+  "total_generated_transactions": 660,
+  "total_unique_accounts": 740,
+  "unique_transaction_ids": 660,
+  "transactions_by_pattern_type": {
+    "cycle": 140,
+    "chain": 140,
+    "fanout": 380
+  },
+  "minimum_step": 1,
+  "maximum_step": 739,
+  "unavailable_attribute_values": 3960,
+  "expected_match_counts": {
+    "chain": [
+      {
+        "hops": 2,
+        "structural": 220,
+        "non_decreasing": 190,
+        "strictly_increasing": 190
+      },
+      {
+        "hops": 3,
+        "structural": 150,
+        "non_decreasing": 110,
+        "strictly_increasing": 110
+      },
+      {
+        "hops": 4,
+        "structural": 80,
+        "non_decreasing": 50,
+        "strictly_increasing": 50
+      },
+      {
+        "hops": 5,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      }
+    ],
+    "cycle": [
+      {
+        "hops": 2,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      },
+      {
+        "hops": 3,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      },
+      {
+        "hops": 4,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      },
+      {
+        "hops": 5,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      }
+    ],
+    "fanout": [
+      {
+        "minimum_distinct_recipients": 3,
+        "matches": 40
+      },
+      {
+        "minimum_distinct_recipients": 5,
+        "matches": 30
+      },
+      {
+        "minimum_distinct_recipients": 10,
+        "matches": 20
+      },
+      {
+        "minimum_distinct_recipients": 20,
+        "matches": 10
+      }
+    ]
+  },
+  "sha256": {
+    "synthetic_transactions.csv": "103fd6d697f20b7c18e43795c2d0661e1c675d61ecb8dc0cb90a6114b2dc26fa",
+    "planted_patterns.json": "458a62141599a8527c06132ae64c536b944dcd9668547f9137eb00704b2cd24b",
+    "expected_chain_matches.csv": "86e4ab4d247259889924d9553a0930ceb80c92464cb32b2a3bd93d7e7ea8a2c4",
+    "expected_cycle_matches.csv": "203c25cb5eb6f2b3d46fa014cd88777a272228af10c559892e343789fd64fe4c",
+    "expected_fanout_matches.csv": "9db53322662e53f3c2861a504d7a056e571eafbb46f87423157c807f652a6d4e",
+    "expected_chain_counts.csv": "569f2438780bda44c7bf690c7f03d3e2677c341fcc152d59a99a6aef465ad26c",
+    "expected_cycle_counts.csv": "7e4c4942148827fa146e468fdfc3fea0649d301c50fe3f30c3ac3bb8b8052065",
+    "expected_fanout_counts.csv": "ccec1d1beddfcfcc05cbf8a45ecd8298591e122399477e7c4fb76f88f8ecd943"
+  },
+  "intentional_missing_attributes": {
+    "columns": [
+      "oldbalanceOrg",
+      "newbalanceOrig",
+      "oldbalanceDest",
+      "newbalanceDest",
+      "isFraud",
+      "isFlaggedFraud"
+    ],
+    "reason": "Balances and fraud labels are unavailable for these planted transactions."
+  },
+  "account_namespace": "Each account starts with SYN_ and belongs to exactly one planted instance.",
+  "limitations": "Isolated controlled structures test detection behavior. Their prevalence and attributes do not represent observed financial behavior or confirmed fraud.",
+  "reference_method": "Extend simple paths over the transaction adjacency list without using the manifest. Count distinct recipients for each fan-out threshold.",
+  "cycle_canonicalization": "Use the lexicographically smallest rotation of the ordered transaction IDs. Match rows show that rotation. A temporal match can qualify at any rotation, without a last-to-first comparison."
+}
