@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "dataset": "paysim_1000000_augmented.csv",
+  "dataset_sha256": "e111be422865dcc6a493a53c77724224fba72822d749105712bfd06bbffb0c84",
+  "transaction_counts": {
+    "paysim": 1000000,
+    "synthetic": 660,
+    "total": 1000660
+  },
+  "account_counts": {
+    "paysim": 1648022,
+    "synthetic": 740,
+    "total": 1648762,
+    "overlap": 0
+  },
+  "unique_transaction_ids": 1000660,
+  "fraud_labels": {
+    "paysim_positive": 1319,
+    "paysim_negative": 998681,
+    "unavailable": 660
+  },
+  "missing_attributes": {
+    "intentional_total": 3960,
+    "intentional_by_column": {
+      "oldbalanceOrg": 660,
+      "newbalanceOrig": 660,
+      "oldbalanceDest": 660,
+      "newbalanceDest": 660,
+      "isFraud": 660,
+      "isFlaggedFraud": 660
+    },
+    "unexpected_total": 0
+  },
+  "monetary_conversion": {
+    "neo4j_scale_factor": 100,
+    "populated_values": 5000660,
+    "exact_scaled_values_by_column": {
+      "amount": 1000660,
+      "oldbalanceOrg": 1000000,
+      "newbalanceOrig": 1000000,
+      "oldbalanceDest": 1000000,
+      "newbalanceDest": 1000000
+    },
+    "unavailable_values": 2640,
+    "maximum_absolute_scaled_value": 35555341630
+  }
+}

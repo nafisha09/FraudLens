@@ -7,9 +7,12 @@ development dataset and database records in memory for exact comparison.
 import argparse
 import csv
 import json
+import sqlite3
 from collections import Counter
+from contextlib import closing
 from dataclasses import dataclass
 from decimal import Decimal
+from itertools import batched
 from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -23,6 +26,7 @@ from psycopg.rows import dict_row
 if __package__:
     from .import_neo4j import load_connection_settings as load_neo4j_settings
     from .import_postgresql import TRANSACTION_COLUMNS, load_connection_settings as load_postgresql_settings
+    from .benchmark_connections import neo4j_reader, postgres_reader
     from .sample_dataset import publish_outputs
     from .validate_dataset import (
         DEFAULT_SIZE, NEO4J_SCALE, PROJECT_ROOT, extract_unique_accounts, iter_validated_transactions,
@@ -31,6 +35,7 @@ if __package__:
 else:
     from import_neo4j import load_connection_settings as load_neo4j_settings
     from import_postgresql import TRANSACTION_COLUMNS, load_connection_settings as load_postgresql_settings
+    from benchmark_connections import neo4j_reader, postgres_reader
     from sample_dataset import publish_outputs
     from validate_dataset import (
         DEFAULT_SIZE, NEO4J_SCALE, PROJECT_ROOT, extract_unique_accounts, iter_validated_transactions,
@@ -276,6 +281,120 @@ def verify_import_reports(results: Path, dataset) -> dict[str, dict]:
     return reports
 
 
+def _ledger_record(fields, source):
+    values = []
+    for name in TRANSACTION_COLUMNS:
+        value = _normalize_value(name, fields.get(name), source)
+        if value is INVALID or (value is None and name not in OPTIONAL_FIELDS):
+            raise EquivalenceError(f"Invalid {source} field {name}.")
+        values.append(value)
+    return values[0], json.dumps(values[1:], separators=(",", ":"), ensure_ascii=False)
+
+
+def _mark_verified(ledger, table, source, rows):
+    # Each exact match can change its source flag only once. A duplicate, extra,
+    # or mismatching payload therefore reduces the number of updated rows.
+    predicate = "id = ?" if table == "accounts" else "id = ? AND payload = ?"
+    for batch in batched(rows, 5000):
+        changed = ledger.executemany(
+            f"UPDATE {table} SET {source} = 1 WHERE {predicate} AND {source} = 0", batch,
+        ).rowcount
+        if changed != len(batch):
+            raise EquivalenceError(f"{source} {table} contains an extra, duplicate, or mismatching record.")
+    if ledger.execute(f"SELECT 1 FROM {table} WHERE {source} = 0 LIMIT 1").fetchone():
+        raise EquivalenceError(f"{source} {table} is missing validated records.")
+
+
+def _graph_accounts(records):
+    for node in records:
+        props = node["properties"]
+        if node["labels"] != ["Account"] or set(props) != {"account_id"} or not _identifier_is_valid(props["account_id"]):
+            raise EquivalenceError("Neo4j contains an unexpected node or account identifier.")
+        yield (props["account_id"],)
+
+
+def _graph_records(records):
+    for row in records:
+        props = row["properties"]
+        if (row["relationship_type"] != "TRANSFERRED_TO" or props.keys() - GRAPH_PROPERTIES
+                or any(value is None for value in props.values())):
+            raise EquivalenceError("Neo4j contains an unexpected relationship type or property.")
+        yield _ledger_record({**props, "sender_id": row["sender_id"], "receiver_id": row["receiver_id"]}, "neo4j")
+
+
+def _compare_on_disk(dataset, project_root, imports):
+    """Stream both databases through an exact temporary SQLite ledger."""
+    with TemporaryDirectory(prefix="database-equivalence-") as folder, closing(
+        sqlite3.connect(Path(folder) / "records.sqlite3")
+    ) as ledger:
+        ledger.execute("PRAGMA cache_size = -32768")
+        ledger.executescript("""
+            CREATE TABLE accounts (id TEXT PRIMARY KEY, postgresql INTEGER DEFAULT 0,
+                                   neo4j INTEGER DEFAULT 0) WITHOUT ROWID;
+            CREATE TABLE transactions (id TEXT PRIMARY KEY, payload TEXT NOT NULL,
+                                       postgresql INTEGER DEFAULT 0, neo4j INTEGER DEFAULT 0) WITHOUT ROWID;
+        """)
+        with ledger:
+            for batch in batched(iter_validated_transactions(dataset), 5000):
+                ledger.executemany("INSERT OR IGNORE INTO accounts (id) VALUES (?)",
+                                   ((account,) for tx in batch for account in (tx.sender_id, tx.receiver_id)))
+                ledger.executemany("INSERT INTO transactions (id,payload) VALUES (?,?)", (
+                    _ledger_record({column: getattr(tx, column) for column in TRANSACTION_COLUMNS}, "csv")
+                    for tx in batch
+                ))
+        identities = {}
+        with postgres_reader(project_root) as (name, version, connection, _), ledger:
+            if name != imports["postgresql"]["database_name"]:
+                raise EquivalenceError("PostgreSQL database differs from the import report.")
+            identities["postgresql"] = {"engine": "PostgreSQL", "database_name": name, "database_version": version}
+            with connection.cursor(name="verify_accounts") as cursor:
+                cursor.execute("SELECT account_id FROM accounts")
+                _mark_verified(ledger, "accounts", "postgresql", ((row["account_id"],) for row in cursor))
+            with connection.cursor(name="verify_transactions") as cursor:
+                cursor.execute(f"SELECT {', '.join(TRANSACTION_COLUMNS)} FROM transactions")
+                _mark_verified(ledger, "transactions", "postgresql", (_ledger_record(row, "postgresql") for row in cursor))
+        with neo4j_reader(project_root) as (name, version, transaction), ledger:
+            if name != imports["neo4j"]["database_name"]:
+                raise EquivalenceError("Neo4j database differs from the import report.")
+            identities["neo4j"] = {"engine": "Neo4j", "database_name": name, "database_version": version}
+            _mark_verified(ledger, "accounts", "neo4j", _graph_accounts(transaction.run("""
+                MATCH (node) RETURN labels(node) AS labels, properties(node) AS properties
+            """)))
+            _mark_verified(ledger, "transactions", "neo4j", _graph_records(transaction.run("""
+                MATCH (sender)-[r]->(receiver)
+                RETURN type(r) AS relationship_type, properties(r) AS properties,
+                       sender.account_id AS sender_id, receiver.account_id AS receiver_id
+            """)))
+        accounts = ledger.execute("SELECT count(*) FROM accounts").fetchone()[0]
+        transactions = ledger.execute("SELECT count(*) FROM transactions").fetchone()[0]
+        if (accounts, transactions) != (dataset.summary["account_counts"]["total"],
+                                        dataset.summary["transaction_counts"]["total"]):
+            raise EquivalenceError("SQLite verification ledger counts differ from the validated dataset.")
+    comparison = compare_sources([], [], [], [], [])
+    for source in comparison["sources"].values():
+        source.update(unique_accounts=accounts, unique_transactions=transactions)
+    return identities, comparison
+
+
+def compare_loaded_dataset(dataset, imports, project_root):
+    if dataset.summary["transaction_counts"]["total"] >= 1_000_000:
+        try:
+            return _compare_on_disk(dataset, project_root, imports)
+        except (RuntimeError, sqlite3.Error) as error:
+            raise EquivalenceError(str(error)) from None
+    env_path = project_root / ".env"
+    pg_settings = load_postgresql_settings(env_path)
+    graph_settings = load_neo4j_settings(env_path)
+    if (pg_settings["dbname"] != imports["postgresql"].get("database_name")
+            or graph_settings["database"] != imports["neo4j"].get("database_name")):
+        raise EquivalenceError("Configured database names differ from the import reports.")
+    pg_identity, accounts, transactions = read_postgresql(pg_settings)
+    graph_identity, nodes, edges = read_neo4j(graph_settings)
+    comparison = compare_sources(iter_validated_transactions(dataset), accounts, transactions, nodes, edges)
+    return ({"postgresql": {"engine": "PostgreSQL", **pg_identity},
+             "neo4j": {"engine": "Neo4j", **graph_identity}}, comparison)
+
+
 def verify_database_equivalence(size: int = DEFAULT_SIZE, project_root: Path = PROJECT_ROOT) -> tuple[Path, bool]:
     started = perf_counter()
     path, preparation = resolve_dataset_paths(size, project_root)
@@ -286,20 +405,11 @@ def verify_database_equivalence(size: int = DEFAULT_SIZE, project_root: Path = P
 
     dataset = validate_dataset(path, preparation)
     imports = verify_import_reports(results, dataset)
-    env_path = project_root / ".env"
-    pg_settings = load_postgresql_settings(env_path)
-    graph_settings = load_neo4j_settings(env_path)
-    if (pg_settings["dbname"] != imports["postgresql"].get("database_name")
-            or graph_settings["database"] != imports["neo4j"].get("database_name")):
-        raise EquivalenceError("Configured database names differ from the import reports.")
-    pg_identity, accounts, transactions = read_postgresql(pg_settings)
-    graph_identity, nodes, edges = read_neo4j(graph_settings)
-    comparison = compare_sources(iter_validated_transactions(dataset), accounts, transactions, nodes, edges)
+    identities, comparison = compare_loaded_dataset(dataset, imports, project_root)
     report = {
         "dataset_filename": dataset.path.name,
         "dataset_sha256": dataset.sha256,
-        "databases": {"postgresql": {"engine": "PostgreSQL", **pg_identity},
-                      "neo4j": {"engine": "Neo4j", **graph_identity}},
+        "databases": identities,
         "expected_accounts": dataset.summary["account_counts"]["total"],
         "expected_transactions": dataset.summary["transaction_counts"]["total"],
         **comparison,
@@ -308,7 +418,8 @@ def verify_database_equivalence(size: int = DEFAULT_SIZE, project_root: Path = P
         "verification_duration_seconds": perf_counter() - started,
         "assumptions_and_limitations": [
             "No concurrent writers during verification. The two databases are read independently.",
-            "Records and identifiers are held in memory. Memory grows with the dataset size.",
+            "The 1M path streams database records through a temporary exact SQLite ledger and fails on the first "
+            "discrepant batch. Smaller runs retain records in memory for detailed diagnostics.",
             "Missing and extra mean absent from or present only in the right-hand source.",
             "Mismatch categories count affected transactions and can overlap. Duplicate counts exclude the first occurrence.",
             "Elapsed time includes validation, retrieval and comparison and excludes report publication.",
@@ -326,8 +437,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=DEFAULT_SIZE,
                         help="prepared background sample size (default: %(default)s)")
+    parser.add_argument("--check-only", action="store_true", help="verify live records without writing a report")
     args = parser.parse_args()
     try:
+        if args.check_only:
+            dataset = validate_dataset(*resolve_dataset_paths(args.size, PROJECT_ROOT))
+            _, comparison = compare_loaded_dataset(dataset, verify_import_reports(PROJECT_ROOT / "results", dataset),
+                                                   PROJECT_ROOT)
+            if comparison["status"] != "passed":
+                raise EquivalenceError("Fresh database comparison found discrepancies.")
+            print("Fresh record-level database equivalence passed.")
+            return
         report, passed = verify_database_equivalence(args.size, PROJECT_ROOT)
     except (OSError, ValueError, KeyError, csv.Error, EquivalenceError) as error:
         parser.exit(1, f"Database equivalence verification failed: {error}\n")

@@ -1,0 +1,9 @@
+{
+  "engines": ["postgresql", "neo4j"],
+  "dataset_sizes": [10000, 100000, 1000000],
+  "hops": [2, 3, 4, 5],
+  "conditions": ["non_decreasing", "strictly_increasing", "structural"],
+  "thresholds": [3, 5, 10, 20],
+  "warmups": 2,
+  "repetitions": 5
+}

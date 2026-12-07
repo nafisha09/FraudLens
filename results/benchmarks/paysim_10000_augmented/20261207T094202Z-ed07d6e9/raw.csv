@@ -1,0 +1,7 @@
+size,transactions,accounts,dataset_sha256,engine,database_version,pattern,hops,condition,threshold,repetition,warmup,duration_seconds,result_count,correctness
+10000,10660,20685,b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c,postgresql,17.12,chain,2,structural,,1,False,0.02493980000144802,220,passed
+10000,10660,20685,b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c,postgresql,17.12,cycle,2,structural,,1,False,0.01325879999785684,10,passed
+10000,10660,20685,b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c,postgresql,17.12,fanout,,,3,1,False,0.02735190000385046,40,passed
+10000,10660,20685,b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c,neo4j,2026.10.2,chain,2,structural,,1,False,0.028123099997173995,220,passed
+10000,10660,20685,b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c,neo4j,2026.10.2,cycle,2,structural,,1,False,0.019455600006040186,10,passed
+10000,10660,20685,b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c,neo4j,2026.10.2,fanout,,,3,1,False,0.03389019999303855,40,passed

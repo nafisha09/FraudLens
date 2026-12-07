@@ -1,0 +1,128 @@
+{
+  "dataset": "paysim_1000000_augmented.csv",
+  "background_sample_size": 1000000,
+  "input_sha256": {
+    "paysim_1000000_summary.json": "41cc64a4785d906b77238d31239cffdf46035b88dd988e3fe361ce665a2af70e",
+    "synthetic_generation_summary.json": "b8d9c76f436842b312407904bce811dda2aa680b049fb116f8c55c27f3171ecf",
+    "paysim_1000000.csv": "523b417b316820154b3ad4f1f8f00759b91f4573fb39936ef59570ab16162123",
+    "synthetic_transactions.csv": "103fd6d697f20b7c18e43795c2d0661e1c675d61ecb8dc0cb90a6114b2dc26fa",
+    "planted_patterns.json": "458a62141599a8527c06132ae64c536b944dcd9668547f9137eb00704b2cd24b",
+    "expected_chain_matches.csv": "86e4ab4d247259889924d9553a0930ceb80c92464cb32b2a3bd93d7e7ea8a2c4",
+    "expected_cycle_matches.csv": "203c25cb5eb6f2b3d46fa014cd88777a272228af10c559892e343789fd64fe4c",
+    "expected_fanout_matches.csv": "9db53322662e53f3c2861a504d7a056e571eafbb46f87423157c807f652a6d4e"
+  },
+  "output_sha256": {
+    "paysim_1000000_augmented.csv": "e111be422865dcc6a493a53c77724224fba72822d749105712bfd06bbffb0c84",
+    "planted_patterns.json": "458a62141599a8527c06132ae64c536b944dcd9668547f9137eb00704b2cd24b",
+    "expected_chain_matches.csv": "154de9140409554e655a00b40e73e31be5cc90b7624966ee94d7b38fc4082f4c",
+    "expected_cycle_matches.csv": "203c25cb5eb6f2b3d46fa014cd88777a272228af10c559892e343789fd64fe4c",
+    "expected_fanout_matches.csv": "9db53322662e53f3c2861a504d7a056e571eafbb46f87423157c807f652a6d4e"
+  },
+  "transaction_counts": {
+    "paysim": 1000000,
+    "synthetic": 660,
+    "total": 1000660
+  },
+  "account_counts": {
+    "paysim": 1648022,
+    "synthetic": 740,
+    "total": 1648762,
+    "overlap": 0
+  },
+  "unique_transaction_ids": 1000660,
+  "provenance_distribution": {
+    "paysim": 1000000,
+    "synthetic": 660
+  },
+  "fraud_labels": {
+    "paysim_positive": 1319,
+    "paysim_negative": 998681,
+    "unavailable": 660
+  },
+  "missing_attributes": {
+    "intentional_total": 3960,
+    "intentional_by_column": {
+      "oldbalanceOrg": 660,
+      "newbalanceOrig": 660,
+      "oldbalanceDest": 660,
+      "newbalanceDest": 660,
+      "isFraud": 660,
+      "isFlaggedFraud": 660
+    },
+    "unexpected_total": 0
+  },
+  "expected_match_counts": {
+    "chain": [
+      {
+        "hops": 2,
+        "structural": 514,
+        "non_decreasing": 340,
+        "strictly_increasing": 339
+      },
+      {
+        "hops": 3,
+        "structural": 150,
+        "non_decreasing": 110,
+        "strictly_increasing": 110
+      },
+      {
+        "hops": 4,
+        "structural": 80,
+        "non_decreasing": 50,
+        "strictly_increasing": 50
+      },
+      {
+        "hops": 5,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      }
+    ],
+    "cycle": [
+      {
+        "hops": 2,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      },
+      {
+        "hops": 3,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      },
+      {
+        "hops": 4,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      },
+      {
+        "hops": 5,
+        "structural": 10,
+        "non_decreasing": 10,
+        "strictly_increasing": 10
+      }
+    ],
+    "fanout": [
+      {
+        "minimum_distinct_recipients": 3,
+        "matches": 40
+      },
+      {
+        "minimum_distinct_recipients": 5,
+        "matches": 30
+      },
+      {
+        "minimum_distinct_recipients": 10,
+        "matches": 20
+      },
+      {
+        "minimum_distinct_recipients": 20,
+        "matches": 10
+      }
+    ]
+  },
+  "cross_namespace_connections": 0,
+  "ground_truth_note": "Planted structures are controlled test patterns. Synthetic fraud labels are unavailable. Cycle IDs use the smallest transaction-ID rotation."
+}

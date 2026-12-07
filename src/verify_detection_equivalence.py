@@ -31,10 +31,11 @@ METRICS = (
 )
 
 
-def verify_database_precondition(size=DEFAULT_SIZE, project_root=PROJECT_ROOT):
+def verify_database_precondition(size=DEFAULT_SIZE, project_root=PROJECT_ROOT, *, dataset=None):
     """Verify that the recorded database equivalence covers the current CSV."""
     path, preparation = resolve_dataset_paths(size, project_root)
-    dataset = validate_dataset(path, preparation)
+    if dataset is None:
+        dataset = validate_dataset(path, preparation)
     report_path = project_root / "results/verification" / f"{path.stem}_equivalence.json"
     report = json.loads(report_path.read_bytes())
     accounts = dataset.summary["account_counts"]["total"]
@@ -124,9 +125,8 @@ def compare_pattern(results, truth, dataset, pattern, expected_sha256):
     }
 
 
-def verify_detection_equivalence(size=DEFAULT_SIZE, project_root=PROJECT_ROOT):
-    path, preparation_path = resolve_dataset_paths(size, project_root)
-    dataset = validate_dataset(path, preparation_path)
+def build_detection_report(dataset, preparation_path, project_root):
+    path = dataset.path
     preparation = json.loads(preparation_path.read_bytes())
     results = project_root / "results"
     truth = project_root / "data/processed/ground_truth" / path.stem
@@ -137,7 +137,7 @@ def verify_detection_equivalence(size=DEFAULT_SIZE, project_root=PROJECT_ROOT):
             results, expected, dataset, pattern, preparation["output_sha256"][expected.name],
         )
     passed = all(report["status"] == "passed" for report in patterns.values())
-    report = {
+    return {
         "status": "passed" if passed else "failed",
         "dataset_filename": path.name,
         "dataset_sha256": dataset.sha256,
@@ -148,13 +148,20 @@ def verify_detection_equivalence(size=DEFAULT_SIZE, project_root=PROJECT_ROOT):
         },
         "patterns": patterns,
     }
+
+
+def verify_detection_equivalence(size=DEFAULT_SIZE, project_root=PROJECT_ROOT):
+    path, preparation_path = resolve_dataset_paths(size, project_root)
+    dataset = validate_dataset(path, preparation_path)
+    report = build_detection_report(dataset, preparation_path, project_root)
+    results = project_root / "results"
     destination = results / "verification" / f"{path.stem}_detection_equivalence.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="detection-equivalence-", dir=destination.parent) as stage:
         staged = Path(stage) / destination.name
         staged.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         publish_outputs([(staged, destination)], overwrite=True)
-    return destination, passed
+    return destination, report["status"] == "passed"
 
 
 def main():
