@@ -1,0 +1,23 @@
+{
+  "total_original_transactions": 6362620,
+  "overlapping_accounts": 1769,
+  "retained_transactions": 15078,
+  "reduced_graph_accounts": 16841,
+  "tested_hops": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "example_limit_per_hop_and_condition": 5,
+  "definitions": {
+    "transaction_id": "One-based CSV data-record position, excluding the header.",
+    "example_sequence_fields": "Ordered JSON arrays within CSV cells.",
+    "cycle_temporality": "A cycle qualifies if any rotation satisfies the condition between successive steps, excluding the last-to-first comparison.",
+    "temporal_interpretation": "Identical steps leave exact chronological order unknown. Step consistency alone does not establish fund movement."
+  },
+  "largest_observed_chain_depth_within_tested_range": 3,
+  "chains_found_at_maximum_tested_depth": false,
+  "largest_observed_cycle_depth_within_tested_range": null,
+  "cycles_found_at_maximum_tested_depth": false
+}
