@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "mode": "single",
+  "dataset_filename": "paysim_10000_augmented.csv",
+  "dataset_sha256": "b64962f4c989c0ee8fd651ce74cc460a9c4fe07549734a9e0dcaff50a8dcd03c",
+  "database": {
+    "engine": "PostgreSQL",
+    "database_name": "fraud_detection",
+    "database_version": "17.12"
+  },
+  "hop_lengths": [
+    2
+  ],
+  "conditions": [
+    "structural"
+  ],
+  "groups": [
+    {
+      "hops": 2,
+      "condition": "structural",
+      "preliminary_query_seconds": 0.02988249997724779,
+      "status": "passed",
+      "exact_match_set_equality": true,
+      "expected_count": 220,
+      "detected_count": 220,
+      "true_positives": 220,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "expected_duplicate_rows": 0,
+      "payload_mismatches": 0,
+      "payload_mismatch_counts": {
+        "account_ids": 0,
+        "transaction_steps": 0
+      },
+      "discrepancy_examples": {
+        "missing": [],
+        "extra": [],
+        "duplicates": [],
+        "payload_mismatches": []
+      }
+    }
+  ],
+  "preliminary_total_query_seconds": 0.02988249997724779,
+  "timing_boundaries": "Client-side elapsed time for execute and fetchall, excluding connection setup, dataset validation, normalization, correctness evaluation, and file output. These measurements are preliminary and do not constitute a benchmark."
+}
