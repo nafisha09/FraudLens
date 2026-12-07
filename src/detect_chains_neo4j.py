@@ -32,6 +32,13 @@ def render_query(template: str, hops: int) -> str:
 def execute_queries(settings, query_template, groups):
     """Fetch every requested result in a Neo4j read-access transaction."""
     queries = {hops: render_query(query_template, hops) for hops in {hops for hops, _ in groups}}
+    return execute_read_queries(settings, (
+        ((hops, condition), queries[hops], {"condition": condition}, f"{hops} hops and {condition}")
+        for hops, condition in groups
+    ))
+
+
+def execute_read_queries(settings, requests):
     results = {}
     phase = "connection or target verification"
     try:
@@ -46,11 +53,11 @@ def execute_queries(settings, query_template, groups):
                         WHERE name <> 'Cypher'
                         RETURN versions[0] AS version
                     """).single(strict=True)["version"]
-                    for hops, condition in groups:
-                        phase = f"query for {hops} hops and {condition}"
+                    for group, query, parameters, description in requests:
+                        phase = f"query for {description}"
                         started = perf_counter()
-                        rows = transaction.run(queries[hops], condition=condition).data()
-                        results[hops, condition] = (rows, perf_counter() - started)
+                        rows = transaction.run(query, **parameters).data()
+                        results[group] = (rows, perf_counter() - started)
                     phase = "read transaction completion"
     except (DriverError, Neo4jError):
         raise ChainDetectionError(f"Neo4j failed during {phase}.") from None

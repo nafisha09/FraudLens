@@ -80,9 +80,9 @@ def normalize_match(row: dict) -> ChainMatch:
     return ChainMatch(hops, row["condition"], *arrays)
 
 
-def read_expected_matches(path: Path, expected_sha256: str) -> dict:
+def read_expected_matches(path: Path, expected_sha256: str | None = None) -> dict:
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+    if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError(f"Ground-truth SHA-256 mismatch for {path.name}.")
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8"), newline=""), strict=True)
     if reader.fieldnames != list(COLUMNS):
@@ -99,6 +99,13 @@ def read_expected_matches(path: Path, expected_sha256: str) -> dict:
 
 def execute_queries(settings, query, groups):
     """Read and fully fetch each group in one read-only snapshot."""
+    return execute_read_queries(settings, (
+        ((hops, condition), query, {"hops": hops, "condition": condition}, f"{hops} hops and {condition}")
+        for hops, condition in groups
+    ))
+
+
+def execute_read_queries(settings, requests):
     results = {}
     phase = "connection or target verification"
     try:
@@ -112,19 +119,19 @@ def execute_queries(settings, query, groups):
                 identity = cursor.fetchone()
                 if identity["database_name"] != settings["dbname"] or identity["role_name"] != settings["user"]:
                     raise ChainDetectionError("Connected PostgreSQL database or role differs from the configuration.")
-                for hops, condition in groups:
-                    phase = f"query for {hops} hops and {condition}"
+                for group, query, parameters, description in requests:
+                    phase = f"query for {description}"
                     started = perf_counter()
-                    cursor.execute(query, {"hops": hops, "condition": condition})
+                    cursor.execute(query, parameters)
                     rows = cursor.fetchall()
-                    results[hops, condition] = (rows, perf_counter() - started)
+                    results[group] = (rows, perf_counter() - started)
                 phase = "read transaction completion"
     except psycopg.Error:
         raise ChainDetectionError(f"PostgreSQL failed during {phase}.") from None
     return {key: identity[key] for key in ("database_name", "database_version")}, results
 
 
-def evaluate_matches(expected: list[ChainMatch], detected: list[ChainMatch]) -> dict:
+def evaluate_matches(expected, detected, *, payload_columns=("account_ids", "transaction_steps")) -> dict:
     expected_by_key = {match.key: match for match in expected}
     seen = Counter(match.key for match in detected)
     expected_keys = expected_by_key.keys()
@@ -137,7 +144,7 @@ def evaluate_matches(expected: list[ChainMatch], detected: list[ChainMatch]) -> 
     for match in detected:
         reference = expected_by_key.get(match.key)
         if reference is not None:
-            differences = {field for field in ("account_ids", "transaction_steps")
+            differences = {field for field in payload_columns
                            if getattr(match, field) != getattr(reference, field)}
             if differences:
                 payload_fields.setdefault(match.key, set()).update(differences)
@@ -171,7 +178,7 @@ def evaluate_matches(expected: list[ChainMatch], detected: list[ChainMatch]) -> 
         "payload_mismatches": len(payload_fields),
         "payload_mismatch_counts": {
             field: sum(field in fields for fields in payload_fields.values())
-            for field in ("account_ids", "transaction_steps")
+            for field in payload_columns
         },
         "discrepancy_examples": {
             "missing": sorted(missing)[:MAX_EXAMPLES],
@@ -183,31 +190,34 @@ def evaluate_matches(expected: list[ChainMatch], detected: list[ChainMatch]) -> 
     }
 
 
-def write_detection_reports(directory: Path, mode: str, matches: list[ChainMatch], summary: dict) -> Path:
+def write_detection_reports(directory: Path, mode: str, matches, summary: dict, *, pattern="chain",
+                            columns=COLUMNS, array_columns=ARRAY_COLUMNS) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
-    csv_name = f"chains_{mode}.csv"
-    json_name = f"chains_{mode}_correctness.json"
-    with TemporaryDirectory(prefix="chain-detection-", dir=directory) as stage:
+    prefix = "fanout" if pattern == "fanout" else f"{pattern}s"
+    stem = f"{prefix}_{mode}"
+    csv_name = f"{stem}.csv"
+    json_name = f"{stem}_correctness.json"
+    with TemporaryDirectory(prefix=f"{pattern}-detection-", dir=directory) as stage:
         staged_csv, staged_json = Path(stage) / csv_name, Path(stage) / json_name
         with staged_csv.open("w", newline="", encoding="utf-8") as output:
             writer = csv.writer(output)
-            writer.writerow(COLUMNS)
+            writer.writerow(columns)
             for match in sorted(matches):
-                writer.writerow((match.hops, match.condition, *(json.dumps(getattr(match, field))
-                                                               for field in ARRAY_COLUMNS)))
+                writer.writerow(json.dumps(getattr(match, field)) if field in array_columns else getattr(match, field)
+                                for field in columns)
         staged_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         publish_outputs([(staged_csv, directory / csv_name), (staged_json, directory / json_name)], overwrite=True)
     return directory / json_name
 
 
-def run_chain_detection(size, hops, condition, all_groups, project_root, *, engine,
-                        execute, timed_operations) -> tuple[Path, bool]:
+def run_path_detection(size, hops, condition, all_groups, project_root, *, pattern, engine,
+                       execute, timed_operations) -> tuple[Path, bool]:
     """Validate shared inputs and evaluate and publish results from either engine."""
     groups = select_groups(hops, condition, all_groups)
     dataset_path, preparation_path = resolve_dataset_paths(size, project_root)
     dataset = validate_dataset(dataset_path, preparation_path)
     name = dataset_path.stem
-    expected_path = project_root / "data/processed/ground_truth" / name / "expected_chain_matches.csv"
+    expected_path = project_root / "data/processed/ground_truth" / name / f"expected_{pattern}_matches.csv"
     preparation = json.loads(preparation_path.read_bytes())
     expected = read_expected_matches(expected_path, preparation["output_sha256"][expected_path.name])
     identity, raw_results = execute(project_root, groups)
@@ -236,8 +246,14 @@ def run_chain_detection(size, hops, condition, all_groups, project_root, *, engi
                              "dataset validation, normalization, correctness evaluation, and file output. "
                              "These measurements are preliminary and do not constitute a benchmark.",
     }
-    output = project_root / "results/detection" / engine.lower() / name / "chains"
-    return write_detection_reports(output, mode, matches, summary), passed
+    output = project_root / "results/detection" / engine.lower() / name / f"{pattern}s"
+    return write_detection_reports(output, mode, matches, summary, pattern=pattern), passed
+
+
+def run_chain_detection(size, hops, condition, all_groups, project_root, *, engine,
+                        execute, timed_operations) -> tuple[Path, bool]:
+    return run_path_detection(size, hops, condition, all_groups, project_root, pattern="chain", engine=engine,
+                              execute=execute, timed_operations=timed_operations)
 
 
 def _execute_postgresql(project_root, groups):
